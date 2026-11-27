@@ -1,5 +1,5 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert/strict');
-vm.runInThisContext(['catalog.js','references.js','engine.js','editing.js'].map(f=>fs.readFileSync('dist/'+f,'utf8')).join('\n'));
+vm.runInThisContext(['catalog.js','references.js','engine.js','editing.js'].map(f=>fs.readFileSync('src/'+f,'utf8')).join('\n'));
 function fixture(){const p=blank();p.nodes=[1,2,3].map(i=>({id:'b'+i,kind:'block',slot:i,code:0,x:i*300,y:100,values:{A:134}}));connectProjectInput(p,'b2','A',256,'b1');syncSlots(p);assert(splitProjectConnection(p,'b2','A','b1',{sender:'send',receiver:'recv'},{sender:{x:100,y:100},receiver:{x:200,y:100}}));return p;}
 let count=0;function test(name,fn){fn();count++;console.log('PASS '+name);}
 test('split then join restores direct source, PLC export and removes both halves',()=>{

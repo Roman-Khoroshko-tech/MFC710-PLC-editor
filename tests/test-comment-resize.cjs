@@ -6,7 +6,7 @@ function harness(edge='corner'){
  const context=vm.createContext({project:{nodes:[n]},scale:2,history:[],future:['redo'],selected:null,selectedWire:null,
   snapshot(){context.history.push(JSON.stringify(context.project));context.future=[];},commit(){context.commits++;},render(){},commits:0,resizeCaption(){},
   $:()=>nodes,document:{querySelector:()=>card,addEventListener:(type,fn)=>events['document:'+type]=fn},window:{addEventListener:(type,fn)=>events['window:'+type]=fn}});
- vm.runInContext(fs.readFileSync('dist/comment-resize.js','utf8'),context);
+ vm.runInContext(fs.readFileSync('src/comment-resize.js','utf8'),context);
  const fire=(name,changes={})=>events[name]({button:0,pointerId:7,clientX:100,clientY:100,target:{closest:()=>handle},preventDefault(){},stopImmediatePropagation(){},...changes});
  return {context,n,fire,card};
 }

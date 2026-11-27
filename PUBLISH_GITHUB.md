@@ -5,15 +5,15 @@
 
 ## Оновлення
 
-1. Зміни вихідні файли dist/, зберігаючи AGENTS.md.
+1. Зміни вихідні файли в `src/` згідно з `AGENTS.md`.
 2. Виконай npm test, npm run build, npm run check:pages.
 3. Для критичних змін відкрий PR, дочекайся успішних перевірок і перевір редактор у браузері.
-4. Після merge або push у main workflow Test and deploy editor повторить тести й збірку та опублікує тільки docs/.
+4. Після merge або push у `main` workflow **Test and deploy editor** звірить обидва закомічені HTML із поточними джерелами, потім запустить тести й опублікує `docs/` за умови успіху.
 5. Дочекайся успішного deploy і перевір реальну адресу.
 
 ## Налаштування
 
-Settings → Pages → Source → GitHub Actions. Публікацію виконує .github/workflows/pages.yml. Branch deployment main/docs не потрібен. .github/workflows/checks.yml зберігає додаткові штатні перевірки.
+Settings → Pages → Source → GitHub Actions. Workflow `.github/workflows/pages.yml` забезпечує перевірки на push у будь-яку гілку, для pull request і під час ручного запуску. Ручна публікація доступна з гілки `main`.
 
 ## Локальне тестування
 

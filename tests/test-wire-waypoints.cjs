@@ -1,5 +1,5 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert/strict');
-vm.runInThisContext(['catalog.js','references.js','engine.js','editing.js','wire-routing.js'].map(file=>fs.readFileSync('dist/'+file,'utf8')).join('\n'));
+vm.runInThisContext(['catalog.js','references.js','engine.js','editing.js','wire-routing.js'].map(file=>fs.readFileSync('src/'+file,'utf8')).join('\n'));
 let count=0;function test(name,fn){fn();count++;console.log('PASS '+name);}
 test('several waypoints insert in curve order and the path crosses every point',()=>{
  const n={wireRoutes:{A:{x:400,y:300}}};
@@ -18,7 +18,7 @@ function harness(){
  const context=vm.createContext({project:{nodes:[node]},wireRoutePoints,scale:2,history:[],future:['redo'],selected:null,selectedWire:null,pending:null,
   snapshot(){context.history.push(JSON.stringify(context.project));context.future=[];},commit(){context.commits++;},commits:0,render(){},drawWires(){},$:()=>svg,
   document:{addEventListener:(type,fn)=>events['document:'+type]=fn},window:{addEventListener:(type,fn)=>events['window:'+type]=fn}});
- vm.runInContext(fs.readFileSync('dist/wire-waypoints.js','utf8'),context);
+ vm.runInContext(fs.readFileSync('src/wire-waypoints.js','utf8'),context);
  const handle={dataset:{target:'b2',field:'A',waypoint:'1'}};
  const fire=(name,changes={})=>events[name]({button:0,pointerId:9,clientX:100,clientY:100,target:{closest:selector=>selector==='.wire-waypoint'?handle:null},preventDefault(){},stopImmediatePropagation(){},...changes});
  return {context,node,fire};
@@ -32,7 +32,7 @@ test('plain wire dragging has no effect; cancellation restores points and redo',
  h.fire('svg:pointerdown');h.fire('window:pointermove',{clientX:300,clientY:300});h.fire('document:keydown',{key:'Escape'});assert.equal(h.node.wireRoutes.A[1].x,600);assert.equal(h.context.history.length,0);assert.equal(h.context.future[0],'redo');
 });
 test('handles show on hover and right-click menu can add or delete individual points',()=>{
- const css=fs.readFileSync('dist/style.css','utf8');assert(css.includes('opacity:0;cursor:move'));assert(css.includes('.wire-group:hover .wire-waypoint'));
- const menu=fs.readFileSync('dist/wire-menu.js','utf8');assert(menu.includes("addWaypointButton.textContent='Додати точку переміщення'"));assert(menu.includes("removeWaypointButton.textContent='Видалити точку'"));
+ const css=fs.readFileSync('src/style.css','utf8');assert(css.includes('opacity:0;cursor:move'));assert(css.includes('.wire-group:hover .wire-waypoint'));
+ const menu=fs.readFileSync('src/wire-menu.js','utf8');assert(menu.includes("addWaypointButton.textContent='Додати точку переміщення'"));assert(menu.includes("removeWaypointButton.textContent='Видалити точку'"));
 });
 console.log(count+' waypoint tests passed.');

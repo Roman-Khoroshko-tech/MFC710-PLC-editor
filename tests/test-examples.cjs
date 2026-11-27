@@ -1,5 +1,5 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert/strict');
-vm.runInThisContext(['catalog.js','references.js','engine.js','editing.js','example-layout.js','examples.js'].map(f=>fs.readFileSync('dist/'+f,'utf8')).join('\n'));
+vm.runInThisContext(['catalog.js','references.js','engine.js','editing.js','example-layout.js','examples.js'].map(f=>fs.readFileSync('src/'+f,'utf8')).join('\n'));
 let total=0;function test(name,fn){fn();total++;console.log('PASS '+name);}
 function machine(id){
  const data=buildPlcExample(id),p=data.project,values={0:0,7:1},state={};let steps=0;

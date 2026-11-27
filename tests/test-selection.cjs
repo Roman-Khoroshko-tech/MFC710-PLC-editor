@@ -18,7 +18,7 @@ function harness(){
   snapshot:()=>context.history.push(JSON.stringify(project)),
   commit:()=>{context.commits++;context.refreshSelection();},render:()=>context.refreshSelection(),properties(){},drawWires(){},setTimeout(){},commits:0,
   removeProjectNode:(p,id)=>{deleted.push(id);p.nodes=p.nodes.filter(n=>n.id!==id);},disconnectProjectInput:(p,id,key)=>disconnected.push([id,key])});
- vm.runInContext(fs.readFileSync('dist/selection.js','utf8'),context);
+ vm.runInContext(fs.readFileSync('src/selection.js','utf8'),context);
  const blank={closest:()=>null};
  function fire(target,type,changes={}){events[target+':'+type]({button:0,isPrimary:true,pointerId:1,clientX:10,clientY:10,target:blank,preventDefault(){},stopImmediatePropagation(){},...changes});}
  function select(){fire('viewport','pointerdown');fire('window','pointermove',{clientX:200,clientY:200});fire('window','pointerup');}

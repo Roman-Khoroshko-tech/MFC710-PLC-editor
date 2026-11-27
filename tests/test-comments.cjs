@@ -1,5 +1,5 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert/strict');
-vm.runInThisContext(['catalog.js','references.js','engine.js','editing.js'].map(file=>fs.readFileSync('dist/'+file,'utf8')).join('\n'));
+vm.runInThisContext(['catalog.js','references.js','engine.js','editing.js'].map(file=>fs.readFileSync('src/'+file,'utf8')).join('\n'));
 let count=0;function test(name,fn){fn();count++;console.log('PASS '+name);}
 const comment=()=>({id:'comment1',kind:'comment',x:120,y:180,values:{},label:'Algorithm',note:'Mode A\nStart when level < 5 m'});
 test('multiline comments roundtrip in JSON with coordinates and title',()=>{
@@ -15,7 +15,7 @@ test('comments have no ports, consume no PLC slots and change no exported parame
  removeProjectNode(p,'comment1');assert.equal(p.nodes.length,1);assert.equal(p.nodes[0].values.A,134);
 });
 test('comment text is escaped and uses the existing growing editable caption',()=>{
- const app=fs.readFileSync('dist/app.js','utf8');
+ const app=fs.readFileSync('src/app.js','utf8');
  const context=vm.createContext({selected:null,label:()=>'<script>title</script>',esc:s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')});
  vm.runInContext(app.slice(app.indexOf('function commentMarkup('),app.indexOf('function render(){')),context);
  const markup=context.commentMarkup({...comment(),note:'</textarea><script>alert(1)</script>\nLine 2'});

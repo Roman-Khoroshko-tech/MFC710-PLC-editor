@@ -14,7 +14,7 @@ function harness(saved=null){
  elements['#help']={before:el=>controls=el};
  const context=vm.createContext({document,$:selector=>elements[selector],window:{addEventListener:(type,fn)=>handlers[type]=fn},drawWires(){},
   localStorage:{getItem:()=>saved,setItem:(key,value)=>stored[key]=value}});
- vm.runInContext(fs.readFileSync('dist/panels.js','utf8'),context);
+ vm.runInContext(fs.readFileSync('src/panels.js','utf8'),context);
  function resize(index,from,to){
   handles[index].onpointerdown({button:0,isPrimary:true,pointerId:1,clientX:from,clientY:from,preventDefault(){},stopPropagation(){}});
   handlers.pointermove({pointerId:1,clientX:to,clientY:to,preventDefault(){}});handlers.pointerup({pointerId:1});
@@ -39,7 +39,7 @@ test('panel sizes and visibility restore from browser preferences',()=>{
  assert.equal(restored.style['--library-width'],'296px');assert(restored.classes.has('hide-right'));
 });
 test('default desktop panels are reduced by twenty percent',()=>{
- const css=fs.readFileSync('dist/style.css','utf8');
+ const css=fs.readFileSync('src/style.css','utf8');
  assert(css.includes('--library-width:216px'));assert(css.includes('--inspector-width:236px'));
  assert(css.includes('height:var(--validation-height,88px)'));
 });

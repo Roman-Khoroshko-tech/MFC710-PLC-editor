@@ -1,9 +1,9 @@
 // Optional real-browser acceptance checks; requires Playwright and a browser.
-// Run: node run-tests.cjs --browser. MFC_BROWSER=chrome/msedge/firefox.
+// Run: npm run test:browser. MFC_BROWSER=chrome/msedge/firefox.
 const assert=require('node:assert/strict'),fs=require('node:fs'),http=require('node:http');
 async function main(){
  let automation;
- try{automation=require('playwright');}catch{throw Error('Browser checks NOT RUN: Playwright is unavailable. Install the test dependency and a supported browser, then run node run-tests.cjs --browser.');}
+ try{automation=require('playwright');}catch{throw Error('Browser checks NOT RUN: Playwright is unavailable. Install the test dependency and a supported browser, then run npm run test:browser.');}
  const html=fs.readFileSync('MFC710_PLC_Studio.html');
  const server=http.createServer((_req,res)=>{res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});res.end(html);});
  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));let browser;

@@ -1,7 +1,7 @@
 const fs=require('node:fs');
 const vm=require('node:vm');
 const assert=require('node:assert/strict');
-vm.runInThisContext(['catalog.js','references.js','engine.js','editing.js'].map(name=>fs.readFileSync('dist/'+name,'utf8')).join('\n'));
+vm.runInThisContext(['catalog.js','references.js','engine.js','editing.js'].map(name=>fs.readFileSync('src/'+name,'utf8')).join('\n'));
 const block=(slot,values={A:134})=>({id:'b'+slot,kind:'block',code:0,slot,x:20,y:30,values});
 let count=0;
 function test(name,check){check();count++;console.log('PASS '+name);}

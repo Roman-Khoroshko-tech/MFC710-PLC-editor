@@ -1,12 +1,12 @@
 const fs=require('node:fs'),path=require('node:path'),{spawnSync}=require('node:child_process'),crypto=require('node:crypto');
-const root=__dirname,includeBrowser=process.argv.includes('--browser'),results=[];
+const root=path.join(__dirname,'..'),testDir=path.join(root,'tests'),includeBrowser=process.argv.includes('--browser'),results=[];
 process.chdir(root);
-const build=spawnSync(process.execPath,['build-offline.cjs'],{cwd:root,encoding:'utf8'});
+const build=spawnSync(process.execPath,[path.join(__dirname,'build-offline.cjs')],{cwd:root,encoding:'utf8'});
 if(build.status!==0){process.stderr.write(build.stderr||build.stdout||'Build failed');process.exit(1);}
 console.log(build.stdout.trim());
-const files=fs.readdirSync(root).filter(name=>/^test(?:-[\w-]+)?\.cjs$/.test(name)&&(includeBrowser||name!=='test-browser.cjs')).sort();
+const files=fs.readdirSync(testDir).filter(name=>/^test(?:-[\w-]+)?\.cjs$/.test(name)&&(includeBrowser||name!=='test-browser.cjs')).sort();
 for(const file of files){
- const run=spawnSync(process.execPath,[file],{cwd:root,encoding:'utf8',timeout:includeBrowser&&file==='test-browser.cjs'?180000:60000,maxBuffer:4*1024*1024});
+ const run=spawnSync(process.execPath,[path.join(testDir,file)],{cwd:root,encoding:'utf8',timeout:includeBrowser&&file==='test-browser.cjs'?180000:60000,maxBuffer:4*1024*1024});
  const output=(run.stdout||'')+(run.stderr||'');
  const result={file,pass:run.status===0,checks:(run.stdout?.match(/^PASS /gm)||[]).length};results.push(result);
  console.log(`${result.pass?'PASS':'FAIL'} ${file}: ${result.checks} checks`);

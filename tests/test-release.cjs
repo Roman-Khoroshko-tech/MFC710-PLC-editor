@@ -1,5 +1,5 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
-vm.runInThisContext(['catalog.js','references.js','engine.js','editing.js','example-layout.js','examples.js'].map(name=>fs.readFileSync('dist/'+name,'utf8')).join('\n'));
+vm.runInThisContext(['catalog.js','references.js','engine.js','editing.js','example-layout.js','examples.js'].map(name=>fs.readFileSync('src/'+name,'utf8')).join('\n'));
 let count=0;
 function test(name,run){run();count++;console.log('PASS '+name);}
 const block=(id='b1',slot=1)=>({id,slot,kind:'block',code:0,x:100,y:100,values:{A:134}});
@@ -77,7 +77,7 @@ test('all ten examples roundtrip and nine edited layouts remain exact',()=>{
   if(data.layoutLocked)assert.deepEqual(geometry(p),geometry(EDITED_EXAMPLE_PROJECTS[p.title]),entry.id);
  }
 });
-const app=fs.readFileSync('dist/app.js','utf8');
+const app=fs.readFileSync('src/app.js','utf8');
 test('foreign drag payloads cannot add unknown functions or characteristic points',()=>{
  const context=vm.createContext({FUNCTIONS,PCH,project:fixture(),crypto:{randomUUID(){throw Error('Should reject before allocation');}}});
  vm.runInContext(app.slice(app.indexOf('function add('),app.indexOf('function commentMarkup(')),context);

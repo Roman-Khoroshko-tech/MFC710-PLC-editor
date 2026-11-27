@@ -1,5 +1,5 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
-vm.runInThisContext(fs.readFileSync('dist/catalog.js','utf8')+'\n'+fs.readFileSync('dist/references.js','utf8')+'\n'+fs.readFileSync('dist/engine.js','utf8'));
+vm.runInThisContext(fs.readFileSync('src/catalog.js','utf8')+'\n'+fs.readFileSync('src/references.js','utf8')+'\n'+fs.readFileSync('src/engine.js','utf8'));
 
 let count=0;function test(name,run){run();console.log('PASS '+name);count++;}
 const block=(slot,code,values={})=>({id:'b'+slot,kind:'block',slot,code,x:0,y:0,values,label:'Блок '+slot});

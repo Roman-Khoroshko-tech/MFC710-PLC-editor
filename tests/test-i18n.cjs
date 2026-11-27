@@ -1,5 +1,5 @@
 const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
-vm.runInThisContext(['catalog.js','references.js','engine.js','editing.js','example-layout.js','examples.js','i18n-manual-data.js','i18n-core.js'].map(f=>fs.readFileSync('dist/'+f,'utf8')).join('\n'));
+vm.runInThisContext(['catalog.js','references.js','engine.js','editing.js','example-layout.js','examples.js','i18n-manual-data.js','i18n-core.js'].map(f=>fs.readFileSync('src/'+f,'utf8')).join('\n'));
 let count=0;function test(name,run){run();count++;console.log('PASS '+name);}
 const cyrillic=/[А-Яа-яІіЇїЄєҐґ]/;
 test('all 49 function names, descriptions and formulas have both translations',()=>{
@@ -15,7 +15,7 @@ test('example menus, descriptions, warnings and I/O mappings are localized',()=>
  for(const locale of ['en','pl'])for(const example of PLC_EXAMPLES){const d=example.build();for(const text of [example.title,d.description,...d.notes,...d.inputs.map(i=>i.name),...d.outputs.map(i=>i.name)])assert(!cyrillic.test(translatedText(text,locale)),locale+' '+example.id+' '+text);}
 });
 test('language-specific citations point to existing pages in the correct edition',()=>{
- for(const locale of ['en','pl'])for(const pages of Object.values(MANUAL_LOCALES[locale].pages))for(const page of pages)assert(fs.statSync('dist/references/'+locale+'/page-'+String(page).padStart(3,'0')+'.txt').size>100);
+ for(const locale of ['en','pl'])for(const pages of Object.values(MANUAL_LOCALES[locale].pages))for(const page of pages)assert(fs.statSync('src/references/'+locale+'/page-'+String(page).padStart(3,'0')+'.txt').size>100);
  assert.equal(translatedText('Інструкція 7.4 · с. 78','en'),'Manual 8.1 · p. 73');
  assert.equal(translatedText('Інструкція 7.4 · стор. 81','pl'),'Instrukcja 8.1 · str. 71');
  assert.equal(translatedText('с.64,108','en'),'p.61,94,95');
@@ -30,7 +30,7 @@ test('CSV headings and descriptions follow language while custom labels remain u
  for(const locale of ['en','pl']){uiLanguage=locale;const localized=localizedParameterRows(rows,locale,['Зберегти']);assert(localized[0].description.startsWith('Зберегти · '));assert(!localized[0].description.includes('Вхід'));const csv=toCSV(localized);assert(csv.includes(locale==='en'?'"Parameter"':'"Parametr"'));assert(csv.includes('"6.2";"134"'));}
  uiLanguage='uk';
 });
-const source=fs.readFileSync('dist/i18n.js','utf8');
+const source=fs.readFileSync('src/i18n.js','utf8');
 test('text and attribute caches support UA → EN → PL → UA without accumulating translations',()=>{
  const context=vm.createContext({WeakMap,locale:'uk',translatedText:value=>translatedText(value,context.locale)});
  vm.runInContext(source.slice(0,source.indexOf('let localizationFrame=')),context);
@@ -49,7 +49,7 @@ test('language switch persists the preference without touching project or undo h
  assert(!context.setUILanguage('de'));assert.deepEqual(p,{title:'Мій проєкт',nodes:[{label:'Сума',note:'Не перекладати'}]});assert.deepEqual(history,['before']);
 });
 test('language selector follows help and keeps filtering identifiers independent of translated labels',()=>{
- const html=fs.readFileSync('dist/index.html','utf8'),css=fs.readFileSync('dist/style.css','utf8'),app=fs.readFileSync('dist/app.js','utf8');
+ const html=fs.readFileSync('src/index.html','utf8'),css=fs.readFileSync('src/style.css','utf8'),app=fs.readFileSync('src/app.js','utf8');
  assert(html.indexOf('id="help"')<html.indexOf('id="language"'));assert(html.includes('<option value="Арифметика">Арифметика</option>'));assert(css.includes('.project-tools .language-control{order:3;'));assert(app.includes("translatedText(i.title+' '+i.sub"));
  assert(source.includes("if(record.target.closest?.('#wires'))continue;"),'SVG redraws must not create an observer/render loop');
 });

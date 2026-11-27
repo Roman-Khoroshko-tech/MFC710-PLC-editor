@@ -8,7 +8,7 @@ function harness(){
   setPointerCapture(id){this.capture=id;},hasPointerCapture(id){return this.capture===id;},
   releasePointerCapture(){this.capture=null;},addEventListener:(type,fn)=>events['viewport:'+type]=fn};
  const context=vm.createContext({$:()=>viewport,window:{addEventListener:(type,fn)=>events['window:'+type]=fn},clearConnectionGesture(){},pending:null});
- vm.runInContext(fs.readFileSync('dist/navigation.js','utf8'),context);
+ vm.runInContext(fs.readFileSync('src/navigation.js','utf8'),context);
  function fire(target,type,changes={}){
   const event={button:1,isPrimary:true,pointerId:1,clientX:100,clientY:100,
    preventDefault(){this.prevented=true;},stopImmediatePropagation(){this.stopped=true;},...changes};
@@ -46,7 +46,7 @@ test('vertical-only movement scrolls up and down without horizontal movement',()
  assert.equal(h.viewport.scrollTop,380);assert.equal(h.viewport.scrollLeft,500);
 });
 test('viewport is height-constrained and scrollable in both dimensions',()=>{
- const css=fs.readFileSync('dist/style.css','utf8');
+ const css=fs.readFileSync('src/style.css','utf8');
  assert(css.includes('.workspace{height:100%;min-height:0;overflow:hidden}'));
  assert(css.includes('#viewport{flex:1 1 0%;min-height:0;overflow-x:auto;overflow-y:auto;'));
 });

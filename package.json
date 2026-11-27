@@ -8,11 +8,11 @@
     "node": ">=24"
   },
   "scripts": {
-    "build": "node build-pages.cjs",
-    "test": "node run-tests.cjs",
-    "test:report": "node run-tests.cjs --report",
-    "test:browser": "node run-tests.cjs --browser",
-    "check:pages": "node check-pages.cjs",
-    "start": "node server.cjs"
+    "build": "node scripts/build-pages.cjs",
+    "test": "node scripts/run-tests.cjs",
+    "test:report": "node scripts/run-tests.cjs --report",
+    "test:browser": "node scripts/run-tests.cjs --browser",
+    "check:pages": "node scripts/check-pages.cjs",
+    "start": "node scripts/server.cjs"
   }
 }

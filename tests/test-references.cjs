@@ -1,7 +1,7 @@
 const fs=require('node:fs');
 const vm=require('node:vm');
 const assert=require('node:assert/strict');
-vm.runInThisContext(['catalog.js','references.js','engine.js','editing.js'].map(name=>fs.readFileSync('dist/'+name,'utf8')).join('\n'));
+vm.runInThisContext(['catalog.js','references.js','engine.js','editing.js'].map(name=>fs.readFileSync('src/'+name,'utf8')).join('\n'));
 let count=0;
 function test(name,check){check();count++;console.log('PASS '+name);}
 const block=(id,slot,label='')=>({id,slot,label,kind:'block',code:0,x:0,y:0,values:{A:134}});
@@ -69,7 +69,7 @@ test('normal feedback connections remain legal with reference resolution',()=>{
  assert.equal(compile(p).issues.filter(i=>i.level==='error').length,0);
 });
 
-const source=fs.readFileSync('dist/app.js','utf8');
+const source=fs.readFileSync('src/app.js','utf8');
 const keyboardStart=source.indexOf("document.addEventListener('keydown',event=>{");
 const keyboardEnd=source.indexOf('\nasync function showPage',keyboardStart);
 function interactions(){
@@ -110,7 +110,7 @@ test('splitting a wire creates sender and receiver while preserving exported PLC
  const restored=syncSlots(parseProject(JSON.stringify(p)));
  assert.equal(restored.nodes[1].values.A,256);
 });
-const referenceUI=fs.readFileSync('dist/reference-ui.js','utf8');
+const referenceUI=fs.readFileSync('src/reference-ui.js','utf8');
 vm.runInThisContext(referenceUI.slice(0,referenceUI.indexOf("$('#dialog').addEventListener")));
 global.esc=value=>String(value).replaceAll('<','&lt;').replaceAll('>','&gt;');
 global.selected=null;
@@ -190,6 +190,6 @@ test('receiver footer names its origin while sender footer names the destination
  assert(referenceMarkup(receiver).includes('<span class="reference-destination">DI4 →</span>'));
 });
 test('header logo is removed from delivered source',()=>{
- assert(!fs.readFileSync('dist/index.html','utf8').includes('<b class="logo">M</b>'));
+ assert(!fs.readFileSync('src/index.html','utf8').includes('<b class="logo">M</b>'));
 });
 console.log(count+' reference and interaction tests passed.');

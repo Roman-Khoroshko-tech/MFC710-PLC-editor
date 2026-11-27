@@ -4,7 +4,7 @@ function harness({blocked=false}={}){
  const root={lang:'uk',dataset:{theme:'light'}},viewport={clientWidth:900,clientHeight:600};
  const button={setAttribute(k,v){attributes[k]=v;},addEventListener(k,fn){events['theme:'+k]=fn;}};
  const context=vm.createContext({document:{readyState:'loading',documentElement:root},window:{addEventListener(k,fn){events[k]=fn;}},$:s=>s==='#viewport'?viewport:button,requestAnimationFrame(fn){frames.set(++serial,fn);return serial;},cancelAnimationFrame(id){frames.delete(id);},centerDiagram(){centered++;},refreshPanels(){refreshed++;},localStorage:{setItem(k,v){if(blocked)throw Error('blocked');saved[k]=v;}},MutationObserver:class{constructor(fn){events.language=fn;}observe(){}}});
- vm.runInContext(fs.readFileSync('dist/appearance.js','utf8'),context);
+ vm.runInContext(fs.readFileSync('src/appearance.js','utf8'),context);
  function frame(){const callbacks=[...frames.values()];frames.clear();callbacks.forEach(fn=>fn());}
  return{events,root,viewport,attributes,saved,frame,get centered(){return centered;},get refreshed(){return refreshed;}};
 }

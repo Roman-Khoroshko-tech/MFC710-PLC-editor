@@ -1,6 +1,6 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert/strict');
-vm.runInThisContext(['catalog.js','references.js','engine.js','editing.js','example-layout.js','examples.js'].map(file=>fs.readFileSync('dist/'+file,'utf8')).join('\n'));
-const routing=fs.readFileSync('dist/wire-routing.js','utf8');vm.runInThisContext(routing);
+vm.runInThisContext(['catalog.js','references.js','engine.js','editing.js','example-layout.js','examples.js'].map(file=>fs.readFileSync('src/'+file,'utf8')).join('\n'));
+const routing=fs.readFileSync('src/wire-routing.js','utf8');vm.runInThisContext(routing);
 let count=0;function test(name,fn){fn();count++;console.log('PASS '+name);}
 test('curved routes keep both endpoints fixed and pass through the dragged point',()=>{
  const points=connectionCurvePoints(200,100,500,200,{x:350,y:400});assert.deepEqual(points[0],{x:200,y:100});assert.deepEqual(points.at(-1),{x:500,y:200});assert(points.some(p=>p.x===350&&p.y===400));assert(connectionPath(200,100,500,200,{x:350,y:400}).includes('350 400'));
@@ -19,7 +19,7 @@ test('manual wire routes roundtrip in JSON without adding PLC parameters',()=>{
  const p=buildPlcExample('motopot').project,b=p.nodes.find(n=>n.id==='b2'),before=compile(p).rows;b.wireRoutes={A:{x:650,y:480}};const parsed=parseProject(JSON.stringify(p));assert.deepEqual(parsed.nodes.find(n=>n.id==='b2').wireRoutes,b.wireRoutes);assert.deepEqual(compile(parsed).rows,before);disconnectProjectInput(parsed,'b2','A');assert(!parsed.nodes.find(n=>n.id==='b2').wireRoutes.A);
 });
 test('double click does not delete wires and right-click menu includes delete',()=>{
- assert(!fs.readFileSync('dist/app.js','utf8').includes("$('#wires').ondblclick"));assert(fs.readFileSync('dist/wire-menu.js','utf8').includes("deleteWireButton.textContent='Видалити'"));
- const html=fs.readFileSync('dist/index.html','utf8'),header=html.slice(html.indexOf('<header>'),html.indexOf('</header>'));assert(!header.includes('інструкція 7.4'));
+ assert(!fs.readFileSync('src/app.js','utf8').includes("$('#wires').ondblclick"));assert(fs.readFileSync('src/wire-menu.js','utf8').includes("deleteWireButton.textContent='Видалити'"));
+ const html=fs.readFileSync('src/index.html','utf8'),header=html.slice(html.indexOf('<header>'),html.indexOf('</header>'));assert(!header.includes('інструкція 7.4'));
 });
 console.log(count+' wire layout tests passed.');

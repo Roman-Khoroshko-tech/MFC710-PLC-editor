@@ -39,7 +39,7 @@ function harness() {
   connect:(...args)=>connections.push(args),showIssues(){},render(){},
   setTimeout:fn=>scheduled.push(fn)
  });
- vm.runInContext(fs.readFileSync('dist/connections.js','utf8'),context);
+ vm.runInContext(fs.readFileSync('src/connections.js','utf8'),context);
  function fire(id,type,options={}) {
   const event={target:port,button:0,isPrimary:true,pointerId:1,clientX:106,clientY:56,
    preventDefault(){this.prevented=true;},stopImmediatePropagation(){this.stopped=true;},...options};
