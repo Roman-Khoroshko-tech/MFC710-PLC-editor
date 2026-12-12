@@ -50,8 +50,8 @@ test('language switch persists the preference without touching project or undo h
 });
 test('language selector follows help and keeps filtering identifiers independent of translated labels',()=>{
  const html=fs.readFileSync('src/index.html','utf8'),css=fs.readFileSync('src/style.css','utf8'),app=fs.readFileSync('src/app.js','utf8');
- assert(html.indexOf('id="help"')<html.indexOf('id="language"'));assert(html.includes('<option value="Арифметика">Арифметика</option>'));assert(css.includes('.project-tools .language-control{order:3;'));assert(app.includes("translatedText(i.title+' '+i.sub"));
- assert(source.includes("if(record.target.closest?.('#wires'))continue;"),'SVG redraws must not create an observer/render loop');
+ assert(html.indexOf('id="help"')<html.indexOf('id="language"'));assert(html.includes('<option value="Арифметика">Арифметика</option>'));assert(css.includes('.project-tools .language-control{order:3;'));assert(app.includes("query.every(word=>(words+' '+uiText(words))"));
+ assert(source.includes("if(parent?.closest?.('#wires'))continue;"),'SVG redraws must not create an observer/render loop');
 });
 test('offline build contains both original-language manual page collections',()=>{
  const html=fs.readFileSync('MFC710_PLC_Studio.html','utf8');assert(html.includes('globalThis.MANUAL_PAGES_I18N='));assert(html.includes('Curve shaping unit'));assert(html.includes('Blok kształtowania krzywej'));assert(!html.includes('src="i18n.js"'));

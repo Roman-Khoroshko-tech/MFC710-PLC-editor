@@ -13,7 +13,7 @@ function exampleBuilder(title){
   timers.push({cap,count,done,ms});return done;
  }
  function finish(description,inputs,notes=[]){
-  syncSlots(p);const tick=p.cycle*.2;
+  p.enabled=1;p.cycle=p.nodes.filter(n=>n.kind==='block').length;const tick=p.cycle*.2;
   for(const timer of timers){const ticks=Math.ceil(timer.ms/tick);if(ticks>32000)throw Error('Час поза діапазоном прикладу');p.nodes.find(n=>255+n.slot===timer.cap).values.C=ticks;p.nodes.find(n=>255+n.slot===timer.done).values.C=ticks;p.nodes.find(n=>255+n.slot===timer.count).note+=' Для початкової схеми: '+ticks+' циклів × '+tick.toFixed(1)+' мс ≈ '+(ticks*tick/1000).toFixed(3)+' с. Після зміни кількості блоків перерахуйте поріг.';}
   for(const target of [...p.nodes])for(const field of fields(target))if(field.type==='pch'){
    const pch=target.values[field.key];if(pch===0||pch===7)continue;

@@ -17,13 +17,13 @@ function layoutPlcExample(p){
  const note=p.nodes.find(n=>n.id==='example_info');if(note){note.x=40;note.y=Math.max(600,...p.nodes.filter(n=>n.kind!=='comment').map(n=>n.y+400));note.width=900;}
 }
 function exampleWireScore(edge,points,edges,rects){
- let score=0;
- for(const box of rects){if(box.id===edge.sourceId||box.id===edge.id)continue;if(points.some(p=>p.x>box.left-5&&p.x<box.right+5&&p.y>box.top-5&&p.y<box.bottom+5))score+=8;}
- for(const other of edges){if(other===edge||other.removed||other.sourceId===edge.sourceId)continue;if(curveLinesCross(points,other.points))score+=4;}
+ const obstacleBoxes=rects.filter(box=>box.id!==edge.sourceId&&box.id!==edge.id);
+ let score=8*wireBoxIntersections(points,obstacleBoxes).length;
+ for(const other of edges){if(other===edge||other.removed||other.sourceId===edge.sourceId)continue;if(wireLinesCross(points,other.points))score+=4;}
  return score;
 }
 function planExampleWires(edges,rects){
- for(const edge of edges)edge.points=connectionCurvePoints(edge.x1,edge.y1,edge.x2,edge.y2,edge.route);
+ for(const edge of edges)edge.points=connectionPoints(edge.x1,edge.y1,edge.x2,edge.y2,edge.route);
  const ordered=[...edges].sort((a,b)=>Math.abs(b.x2-b.x1)-Math.abs(a.x2-a.x1));
  for(let pass=0;pass<3;pass++)for(const edge of ordered){
   let score=exampleWireScore(edge,edge.points,edges,rects);if(!score)continue;
@@ -33,7 +33,7 @@ function planExampleWires(edges,rects){
    candidates.push({x:middle,y:Math.max(20,Math.min(2280,Math.min(edge.y1,edge.y2)+offset))});
   }
   for(const x of [Math.max(20,Math.min(edge.x1,edge.x2)-180),Math.min(2950,Math.max(edge.x1,edge.x2)+180)])for(const y of [Math.max(20,Math.min(edge.y1,edge.y2)-140),Math.min(2280,Math.max(edge.y1,edge.y2)+140)])candidates.push({x,y});
-  for(const route of candidates){const points=connectionCurvePoints(edge.x1,edge.y1,edge.x2,edge.y2,route),next=exampleWireScore(edge,points,edges,rects);if(next<score){edge.route=route;edge.points=points;score=next;}if(!score)break;}
+  for(const route of candidates){const points=connectionPoints(edge.x1,edge.y1,edge.x2,edge.y2,route),next=exampleWireScore(edge,points,edges,rects);if(next<score){edge.route=route;edge.points=points;score=next;}if(!score)break;}
  }
  // Only unresolved crossings need a pair of references.
  while(true){let worst=null,score=0;for(const edge of ordered){if(edge.removed)continue;const next=exampleWireScore(edge,edge.points,edges,rects);if(next>score){worst=edge;score=next;}}if(!worst)break;worst.removed=true;}

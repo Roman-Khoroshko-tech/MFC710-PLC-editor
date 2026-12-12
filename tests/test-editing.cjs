@@ -5,12 +5,12 @@ vm.runInThisContext(['catalog.js','references.js','engine.js','editing.js'].map(
 const block=(slot,values={A:134})=>({id:'b'+slot,kind:'block',code:0,slot,x:20,y:30,values});
 let count=0;
 function test(name,check){check();count++;console.log('PASS '+name);}
-test('deleting a block disconnects consumers and compacts surviving slots',()=>{
+test('deleting a block retains missing physical pointer and surviving slots',()=>{
  const p=blank();p.nodes=[block(1),block(2,{A:256}),block(3,{A:257})];
  assert(removeProjectNode(p,'b1'));syncSlots(p);
- assert.equal(p.nodes.length,2);assert.equal(p.cycle,2);
- assert.equal(p.nodes[0].slot,1);assert.equal(p.nodes[0].values.A,0);
- assert.deepEqual(p.nodes[0].disconnected,['A']);assert.equal(p.nodes[1].values.A,256);
+ assert.equal(p.nodes.length,2);assert.equal(p.cycle,1);
+ assert.equal(p.nodes[0].slot,2);assert.equal(p.nodes[0].values.A,256);
+ assert(validateProject(p).some(i=>i.level==='error'));assert.equal(p.nodes[1].values.A,257);
 });
 test('deleting a wire leaves the blocks and other inputs intact',()=>{
  const p=blank();p.nodes=[block(1),{...block(2),code:1,values:{A:256,B:134,C:7}}];
@@ -29,11 +29,12 @@ test('multiline captions and disconnected input metadata roundtrip through JSON'
  const restored=parseProject(JSON.stringify(p));
  assert.equal(restored.nodes[0].note,p.nodes[0].note);assert.deepEqual(restored.nodes[0].disconnected,['A']);
 });
-test('delivered HTML contains captions and deletion handlers without simulation assets',()=>{
+test('delivered HTML contains captions and deletion handlers in EDIT mode',()=>{
  const html=fs.readFileSync('MFC710_PLC_Studio.html','utf8');
  assert(html.includes('data-caption='));assert(html.includes('resizeCaption'));
  assert(html.includes("event.key==='Delete'"));assert(html.includes("event.target.closest('input,textarea,select,[contenteditable=true]')"));
- assert(!html.includes('createSimulation'));assert(!html.includes('simdock'));assert(!html.includes('refreshSimulation'));
- assert(!html.includes('<option>Призначення</option>'));assert(!html.includes('...SINKS.map'));
+ assert(html.includes('id="simulation-mode" type="button" aria-pressed="false">EDIT'));
+ assert(html.includes('id="simulation-panel" aria-label="SIMULATION" hidden'));
+ assert(html.includes('<option value="Призначення ПЧ">'));assert(html.includes('...SINKS.map'));
 });
 console.log(count+' editing tests passed.');

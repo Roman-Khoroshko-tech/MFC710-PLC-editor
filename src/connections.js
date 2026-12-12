@@ -51,8 +51,7 @@ function drawConnectionPreview() {
  const movingY = ((end ? end.y + end.height / 2 : gesture.clientY) - board.y) / scale;
  const x1=gesture.reverse?movingX:fixedX,y1=gesture.reverse?movingY:fixedY;
  const x2=gesture.reverse?fixedX:movingX,y2=gesture.reverse?fixedY:movingY;
- const bend = Math.max(65, Math.abs(x2 - x1) * .4);
- preview.setAttribute('d', `M ${x1} ${y1} C ${x1 + bend} ${y1}, ${x2 - bend} ${y2}, ${x2} ${y2}`);
+ preview.setAttribute('d', connectionPath(x1,y1,x2,y2));
  document.querySelectorAll('.connection-target').forEach(port => port.classList.remove('connection-target'));
  target?.classList.add('connection-target');
 }

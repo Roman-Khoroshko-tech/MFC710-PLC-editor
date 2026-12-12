@@ -5,7 +5,7 @@ function isReference(node) {
 function referenceName(project, node, visited = new Set()) {
  if (!node || visited.has(node.id)) return 'Невизначене посилання';
  if (!isReference(node)) {
-  return node.label || (node.kind === 'block' ? fn(node.code).name :
+  return node.label || (node.kind === 'block' ? (fn(node.code)?.name??'BL'+node.slot) :
    node.kind === 'constant' ? 'Стала ' + (node.resource + 1) : PCH[node.pch] || 'Сигнал');
  }
  if(node.kind==='referenceSend'&&node.disconnected?.includes('input'))return 'Приєднайте вихід';
@@ -39,12 +39,13 @@ function syncReferences(project) {
  function input(node, key, visited) {
   if (node.disconnected?.includes(key)) return 0;
   const link = node.links?.[key];
-  return link ? output(nodes.get(link.id), link.pch, visited) : node.values[key] ?? 0;
+  return link ? output(nodes.get(link.id), link.pch, visited) : node.values[key] ?? -1;
  }
  for (const node of project.nodes) {
   for (const field of fields(node)) {
    if (field.type === 'pch' && node.links?.[field.key]) {
     node.values[field.key] = input(node, field.key, new Set([node.id]));
+    if(node.values[field.key]>=0)node.links[field.key].pch=node.values[field.key];
    }
   }
   if (node.kind === 'referenceReceive') node.pch = output(node, null, new Set());

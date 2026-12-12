@@ -17,7 +17,7 @@ function previewPlcExample(id){
 examplesMenu.onclick=event=>{const button=event.target.closest('[data-preview-example]');if(button)previewPlcExample(button.dataset.previewExample);};
 function loadPlcExample(id){
  const data=buildPlcExample(id),next=parseProject(JSON.stringify(data.project));
- clearConnectionGesture?.();globalThis.clearSelectionGroup?.();snapshot();project=next;selected=null;selectedWire=null;pending=null;
+ clearProjectInteraction();snapshot();project=next;selected=null;selectedWire=null;pending=null;
  $('#dialog').close();commit();if(!data.layoutLocked)routePlcExample();
  centerDiagram();globalThis.requestDiagramCenter?.();
 }

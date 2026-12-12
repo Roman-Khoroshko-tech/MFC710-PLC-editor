@@ -17,7 +17,7 @@ Settings → Pages → Source → GitHub Actions. Workflow `.github/workflows/pa
 
 ## Локальне тестування
 
-Node.js 24. npm install для основного набору не потрібен. npm start відкриває локальний сервер за адресою, зазначеною у виводі. Повний браузерний набір npm run test:browser потребує Playwright і браузера.
+Основний набір запускається на Node.js 24 командою `npm test`. Для браузерного набору виконай `npm ci`, `npx playwright-core install chromium` і `npm run test:browser`. GitHub Actions запускає повний набір до публікації Pages. `npm start` відкриває локальний сервер за адресою з виводу.
 
 ## Відкат
 

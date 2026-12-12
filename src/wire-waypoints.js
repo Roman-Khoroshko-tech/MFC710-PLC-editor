@@ -30,7 +30,8 @@ window.addEventListener('pointermove',event=>{
  const g=waypointGesture;if(!g||event.pointerId!==g.pointerId)return;const dx=(event.clientX-g.startX)/scale,dy=(event.clientY-g.startY)/scale;
  if(!g.saved){if(Math.hypot(dx,dy)<3)return;snapshot();g.saved=true;}
  const node=project.nodes.find(n=>n.id===g.id);if(!node){finishWaypointDrag(true);return;}
- const points=wireRoutePoints(node.wireRoutes?.[g.key]).map(p=>({...p}));points[g.index]={x:Math.round(Math.max(15,Math.min(2980,g.origin.x+dx))),y:Math.round(Math.max(15,Math.min(2350,g.origin.y+dy)))};
+ const points=wireRoutePoints(node.wireRoutes?.[g.key]).map(p=>({...p}));
+ points[g.index]={x:Math.round(Math.max(2,g.origin.x+dx)),y:Math.round(Math.max(2,g.origin.y+dy))};
  node.wireRoutes[g.key]=points;drawWires();globalThis.refreshSelection?.();
 });
 function finishWaypointDrag(cancel=false){

@@ -97,8 +97,17 @@ showPage=async function(topic){
  }catch{toast(locale==='en'?'The manual page could not be loaded.':'Nie udało się wczytać strony instrukcji.');}
 };
 new MutationObserver(records=>{
- const roots=new Set();for(const record of records){if(record.target.closest?.('#wires'))continue;if(record.type==='childList')for(const node of record.addedNodes)roots.add(node);else roots.add(record.target);}
- if(roots.size){roots.forEach(localizeUI);refreshLocalizedGeometry();}
+ const roots=new Set();
+ let redraw=false;
+ for(const record of records){
+  const parent=record.target.nodeType===3?record.target.parentElement:record.target;
+  if(parent?.closest?.('#wires'))continue;
+  if(!parent?.closest?.('#simulation-panel,.sim-value,.sim-node-state'))redraw=true;
+  if(record.type==='childList')for(const node of record.addedNodes)roots.add(node);
+  else roots.add(record.target);
+ }
+ roots.forEach(localizeUI);
+ if(roots.size&&redraw)refreshLocalizedGeometry();
 }).observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['title','aria-label','placeholder']});
 window.addEventListener('DOMContentLoaded',()=>{
  let saved='uk';try{saved=localStorage.getItem('mfc710-language')||'uk';}catch{}

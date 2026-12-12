@@ -19,7 +19,10 @@ jobs:
           node-version: '24'
       - name: Verify committed HTML against current sources
         run: npm run check:pages
-      - run: npm test
+      - run: npm ci
+      - name: Install pinned Chromium and system libraries
+        run: npx playwright-core install --with-deps chromium
+      - run: npm run test:browser
       - uses: actions/upload-pages-artifact@v3
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         with:

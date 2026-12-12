@@ -17,7 +17,7 @@ function fixture(){
 test('reference inherits name and delivers actual PCH without consuming a PLC slot',()=>{
  const p=fixture();
  assert.equal(referenceName(p,p.nodes[3]),'Тиск');
- assert.equal(p.nodes[1].values.A,256);assert.equal(p.cycle,2);
+ assert.equal(p.nodes[1].values.A,256);assert.equal(p.cycle,1);
  const rows=compile(p).rows;
  assert.equal(rows.find(r=>r.param==='6.6').value,256);
  assert.equal(rows.filter(r=>r.param.startsWith('6.')).length,4);
@@ -33,10 +33,10 @@ test('multiple receivers update when the sender is reconnected',()=>{
   assert.equal(node.pch,135);assert.equal(referenceName(p,node),'Рівень');
  }
 });
-test('compaction updates referenced PCH and export preserves identity',()=>{
+test('explicit slot edits update referenced PCH and export preserves identity',()=>{
  const p=fixture();p.nodes[0].slot=5;p.nodes[1].slot=8;
  syncSlots(p);
- assert.equal(p.nodes[0].slot,1);assert.equal(p.nodes[3].pch,256);assert.equal(p.nodes[1].values.A,256);
+ assert.equal(p.nodes[0].slot,5);assert.equal(p.nodes[3].pch,260);assert.equal(p.nodes[1].values.A,260);
 });
 test('deleting sender exposes a missing reference instead of changing the destination signal silently',()=>{
  const p=fixture();removeProjectNode(p,'send');syncSlots(p);
@@ -103,7 +103,7 @@ test('splitting a wire creates sender and receiver while preserving exported PLC
  const before=compile(p).rows.map(row=>[row.param,row.value]);
  assert(splitProjectConnection(p,'b2','A','b1',{sender:'send',receiver:'recv'},{sender:{x:100,y:100},receiver:{x:200,y:200}}));
  syncSlots(p);
- assert.equal(p.nodes.length,4);assert.equal(p.cycle,2);
+ assert.equal(p.nodes.length,4);assert.equal(p.cycle,1);
  assert.equal(p.nodes[1].links.A.id,'recv');assert.equal(p.nodes[2].links.input.id,'b1');
  assert.equal(p.nodes[3].referenceId,'send');
  assert.deepEqual(compile(p).rows.map(row=>[row.param,row.value]),before);

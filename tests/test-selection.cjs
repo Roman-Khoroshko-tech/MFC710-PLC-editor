@@ -17,6 +17,7 @@ function harness(){
   $:selector=>elements[selector]||(selector==='#board'?board:selector==='#viewport'?viewport:selector==='#status'?{}:null),
   snapshot:()=>context.history.push(JSON.stringify(project)),
   commit:()=>{context.commits++;context.refreshSelection();},render:()=>context.refreshSelection(),properties(){},drawWires(){},setTimeout(){},commits:0,
+  requestNodeRemoval(_ids,remove){remove();},
   removeProjectNode:(p,id)=>{deleted.push(id);p.nodes=p.nodes.filter(n=>n.id!==id);},disconnectProjectInput:(p,id,key)=>disconnected.push([id,key])});
  vm.runInContext(fs.readFileSync('src/selection.js','utf8'),context);
  const blank={closest:()=>null};
@@ -30,7 +31,7 @@ test('rectangle selects enclosed nodes and wires, leaving outside nodes untouche
 });
 test('group deletion is one undo operation and deletes only enclosed elements',()=>{
  const h=harness();h.select();assert(h.context.deleteGroupSelection());
- assert.deepEqual(h.deleted,['a','b']);assert.deepEqual(h.disconnected,[['b','A']]);assert.equal(h.context.history.length,1);assert.equal(h.project.nodes[0].id,'c');
+ assert.deepEqual(h.deleted,['a','b']);assert.deepEqual(h.disconnected,[]);assert.equal(h.context.history.length,1);assert.equal(h.project.nodes[0].id,'c');
 });
 test('group movement preserves distances and accounts for zoom',()=>{
  const h=harness();h.select();const card=h.cards[0];

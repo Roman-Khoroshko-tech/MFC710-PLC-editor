@@ -14,6 +14,9 @@ const removeWaypointButton=document.createElement('button');removeWaypointButton
 removeWaypointButton.onclick=()=>{wireMenu.hidden=true;if(wireMenuTarget&&wireMenuWaypointIndex!==null)removeWaypointFromMenu(wireMenuTarget.id,wireMenuTarget.key,wireMenuWaypointIndex);};
 document.body.append(wireMenu);
 let wireMenuTarget=null,wireMenuPoint=null,wireMenuWaypointIndex=null;
+function hideWireMenu(){
+ wireMenu.hidden=true;wireMenuTarget=null;wireMenuPoint=null;wireMenuWaypointIndex=null;
+}
 
 $('#wires').addEventListener('contextmenu',event=>{
  const line=event.target.closest('.wire,.wire-waypoint');

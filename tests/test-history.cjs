@@ -4,7 +4,8 @@ function harness(){
  const handlers={},elements={},storage=new Map();
  const context=vm.createContext({console,setTimeout,clearTimeout,
   localStorage:{getItem:key=>storage.get(key),setItem:(key,value)=>storage.set(key,value)},
-  clearConnectionGesture(){},render(){},window:{addEventListener(){}},
+  clearConnectionGesture(){},finishNodeDrag(){},finishWaypointDrag(){},finishCommentResize(){},stopPanning(){},
+  requestNodeRemoval(_ids,remove){remove();},render(){},window:{addEventListener(){}},
   document:{querySelector(selector){return elements[selector]??={disabled:false,click(){if(!this.disabled)this.onclick?.();},addEventListener(){},setAttribute(){},close(){},clientWidth:900,clientHeight:600,style:{},getBoundingClientRect:()=>({left:0,top:0})};},querySelectorAll:()=>[],addEventListener(type,fn,capture){(handlers[type]??=[]).push({fn,capture});}},
  });
  for(const file of ['catalog.js','references.js','engine.js','editing.js'])vm.runInContext(fs.readFileSync('src/'+file,'utf8'),context);
@@ -36,7 +37,7 @@ test('Ukrainian Ctrl+Z restores entire deleted graph including wires, references
  h.run('groupNodes=new Set(project.nodes.map(n=>n.id));deleteSelection();');
  assert.equal(h.run('project.nodes.length'),0);assert.equal(h.run('history.length'),1);
  assert(h.key().prevented);assert.equal(h.run('JSON.stringify(project)'),before);
- assert.equal(h.storage.get('mfc710-project-v1'),before);
+ assert.equal(h.storage.get('mfc710-project-v2'),h.run('JSON.stringify(projectDocument(project))'));
  assert.equal(h.run('future.length'),1);
  h.key({shiftKey:true});assert.equal(h.run('project.nodes.length'),0);
  h.key({key:'z'});assert.equal(h.run('JSON.stringify(project)'),before);

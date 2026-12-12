@@ -17,6 +17,7 @@ function refreshGroupSelection(){
  document.querySelectorAll('#wires .wire').forEach(wire=>wire.classList.toggle('group-wire',groupWires.has(wire.dataset.target+'|'+wire.dataset.field)));
  const count=groupNodes.size+groupWires.size;
  if(count)$('#status').textContent=`Вибрано ${groupNodes.size} блоків і ${groupWires.size} зв’язків · Delete видаляє`;
+ globalThis.updateDiagramCommands?.();
 }
 globalThis.refreshSelection=refreshGroupSelection;
 function clearGroupSelection(){
@@ -25,11 +26,15 @@ function clearGroupSelection(){
 globalThis.clearSelectionGroup=clearGroupSelection;
 globalThis.deleteGroupSelection=()=>{
  if(!groupNodes.size&&!groupWires.size)return false;
- snapshot();
- for(const {id,key} of groupWires.values())disconnectProjectInput(project,id,key);
- for(const id of groupNodes)removeProjectNode(project,id);
- groupNodes.clear();groupWires.clear();selected=null;selectedWire=null;pending=null;
- commit();return true;
+ const ids=[...groupNodes],wires=[...groupWires.values()];
+ requestNodeRemoval(ids,action=>{
+  snapshot();
+  for(const {id,key} of wires)if(!ids.includes(id))disconnectProjectInput(project,id,key);
+  for(const id of ids)removeProjectNode(project,id,action);
+  groupNodes.clear();groupWires.clear();selected=null;selectedWire=null;pending=null;
+  commit();
+ });
+ return true;
 };
 
 function captureGroupWireRoutes(project,nodeIds,wireIds){
@@ -55,6 +60,16 @@ $('#viewport').addEventListener('pointerdown',event=>{
  if(event.button!==0||!event.isPrimary)return;
  const card=event.target.closest('.node');
  if(card){
+  if(event.shiftKey&&!event.target.closest('button,input,textarea,select,.comment-resize')){
+   event.preventDefault();event.stopImmediatePropagation();
+   if(selected)groupNodes.add(selected);
+   if(groupNodes.has(card.dataset.id))groupNodes.delete(card.dataset.id);
+   else groupNodes.add(card.dataset.id);
+   selected=null;selectedWire=null;pending=null;
+   document.querySelectorAll('#nodes .selected,#nodes .pending,#wires .selected-wire')
+    .forEach(element=>element.classList.remove('selected','pending','selected-wire'));
+   properties();refreshGroupSelection();return;
+  }
   if(groupNodes.has(card.dataset.id)&&event.target.closest('.nodehead')){
    event.preventDefault();event.stopImmediatePropagation();
    groupDrag={pointerId:event.pointerId,start:boardPoint(event),saved:false,
@@ -80,8 +95,8 @@ window.addEventListener('pointermove',event=>{
   const current=boardPoint(event);
   if(!groupDrag.saved){if(Math.hypot(current.x-groupDrag.start.x,current.y-groupDrag.start.y)<3)return;snapshot();groupDrag.saved=true;}
   const dx=current.x-groupDrag.start.x,dy=current.y-groupDrag.start.y;
-  const x=Math.max(15-Math.min(...groupDrag.positions.map(n=>n.x)),Math.min(2750-Math.max(...groupDrag.positions.map(n=>n.x)),dx));
-  const y=Math.max(15-Math.min(...groupDrag.positions.map(n=>n.y)),Math.min(2000-Math.max(...groupDrag.positions.map(n=>n.y)),dy));
+  const x=Math.max(15-Math.min(...groupDrag.positions.map(n=>n.x)),dx);
+  const y=Math.max(15-Math.min(...groupDrag.positions.map(n=>n.y)),dy);
   for(const start of groupDrag.positions){
    const node=project.nodes.find(node=>node.id===start.id);if(!node)continue;
    node.x=Math.round(start.x+x);node.y=Math.round(start.y+y);
@@ -123,4 +138,7 @@ document.addEventListener('keydown',event=>{
  if((event.ctrlKey||event.metaKey)&&(event.code==='KeyZ'||['z','я'].includes(event.key.toLowerCase()))&&!event.target.closest('input,textarea,select')){finishSelection(true);clearGroupSelection();}
 },true);
 document.addEventListener('pointerdown',event=>{if(event.target.closest('#new,#demo,#import,#undo,#redo'))clearGroupSelection();},true);
-$('#viewport').addEventListener('click',event=>{if(suppressSelectionClick){event.preventDefault();event.stopImmediatePropagation();}},true);
+$('#viewport').addEventListener('click',event=>{
+ const additive=event.shiftKey&&event.target.closest('.node')&&!event.target.closest('button,input,textarea,select,.comment-resize');
+ if(suppressSelectionClick||additive){suppressSelectionClick=false;event.preventDefault();event.stopImmediatePropagation();}
+},true);

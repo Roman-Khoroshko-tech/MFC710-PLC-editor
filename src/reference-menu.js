@@ -4,6 +4,7 @@ referenceMenu.hidden=true;
 referenceMenu.setAttribute('role','menu');
 document.body.append(referenceMenu);
 let referenceMenuNode=null;
+function hideReferenceMenu(){referenceMenu.hidden=true;referenceMenuNode=null;}
 
 function showReferenceContextMenu(event,nodeId){
  const node=project.nodes.find(node=>node.id===nodeId);

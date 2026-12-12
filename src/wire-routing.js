@@ -1,30 +1,167 @@
 function wireRoutePoints(route){return Array.isArray(route)?route:route?[route]:[];}
-function connectionCurves(x1,y1,x2,y2,route){
- const points=wireRoutePoints(route);if(!points.length){const d=Math.max(65,Math.abs(x2-x1)*.4);return [[[x1,y1],[x1+d,y1],[x2-d,y2],[x2,y2]]];}
- const anchors=[[x1,y1],...points.map(p=>[p.x,p.y]),[x2,y2]],curves=[];
- for(let i=1;i<anchors.length;i++){const a=anchors[i-1],b=anchors[i],d=Math.max(35,Math.abs(b[0]-a[0])*.45);curves.push([a,[a[0]+d,a[1]],[b[0]-d,b[1]],b]);}return curves;
+
+function compactWirePoints(points){
+ return points.filter((point,i)=>!i||point.x!==points[i-1].x||point.y!==points[i-1].y);
+}
+function wireElbow(start,end,x=(start.x+end.x)/2){
+ return compactWirePoints([start,{x,y:start.y},{x,y:end.y},end]);
+}
+function wireSegments(points){
+ const segments=[];
+ points.slice(1).forEach((end,i)=>{
+  const start=points[i],vertical=start.x===end.x;
+  const segment={start,end,vertical,axis:vertical?start.x:start.y,
+   low:Math.min(vertical?start.y:start.x,vertical?end.y:end.x),
+   high:Math.max(vertical?start.y:start.x,vertical?end.y:end.x)};
+  const previous=segments.at(-1);
+  if(previous?.vertical===vertical&&previous.axis===segment.axis&&
+     (previous.high===segment.low||previous.low===segment.high)){
+   previous.end=end;previous.low=Math.min(previous.low,segment.low);previous.high=Math.max(previous.high,segment.high);
+  }else segments.push(segment);
+ });
+ return segments;
+}
+function wireBoxIntersections(points,boxes,padding=7){
+ const segments=wireSegments(points);
+ return boxes.filter(box=>segments.some(({vertical,axis,low,high})=>vertical?
+  axis>box.left-padding&&axis<box.right+padding&&high>box.top-padding&&low<box.bottom+padding:
+  axis>box.top-padding&&axis<box.bottom+padding&&high>box.left-padding&&low<box.right+padding));
+}
+function wireLength(points){
+ return wireSegments(points).reduce((length,segment)=>length+segment.high-segment.low,0);
+}
+function manualWireLegs(start,end,anchors){
+ const points=[start,...anchors,end];
+ return points.slice(1).map((point,i)=>wireElbow(points[i],point));
+}
+function wireLeads(start,end){
+ const distance=end.x-start.x,lead=distance>0?Math.min(20,distance/3):20;
+ return [
+  {x:start.x+lead,y:start.y},
+  {x:Math.min(end.x,Math.max(2,end.x-lead)),y:end.y}
+ ];
+}
+function connectionPoints(x1,y1,x2,y2,route,{boxes=[],branchX=null}={}){
+ const start={x:x1,y:y1},end={x:x2,y:y2};
+ const forward=x2>x1;
+ const [exit,entry]=wireLeads(start,end);
+ const anchors=wireRoutePoints(route);
+ if(anchors.length)return compactWirePoints([start,...manualWireLegs(exit,entry,anchors).flat(),end]);
+
+ const middle=(exit.x+entry.x)/2;
+ // Keep enough space around the terminal plugs even when blocks touch.
+ const trunk=branchX==null?middle:Math.max(exit.x,Math.min(branchX,entry.x));
+ const wrap=points=>compactWirePoints([start,...points,end]);
+ const direct=wireElbow(exit,entry,trunk);
+ const hits=wireBoxIntersections(direct,boxes);
+ if(forward&&!hits.length)return wrap(direct);
+
+ const left=Math.min(exit.x,entry.x),right=Math.max(exit.x,entry.x);
+ const between=boxes.filter(box=>box.right+7>=left&&box.left-7<=right);
+ const top=Math.min(y1,y2,...between.map(box=>box.top))-20;
+ const bottom=Math.max(y1,y2,...between.map(box=>box.bottom))+20;
+ const lanes=[Math.max(2,top),bottom,...hits.flatMap(box=>[Math.max(2,box.top-12),box.bottom+12])];
+ const candidates=lanes.map(y=>compactWirePoints([exit,{x:exit.x,y},{x:entry.x,y},entry]));
+ if(forward){
+  const xPositions=[exit.x,entry.x,...hits.flatMap(box=>[box.left-12,box.right+12])];
+  for(const x of xPositions)if(x>=exit.x&&x<=entry.x)candidates.push(wireElbow(exit,entry,x));
+  candidates.push(direct);
+ }
+ const best=candidates.reduce((best,points)=>{
+  const size=wireBoxIntersections(points,boxes).length;
+  const length=wireLength(points);
+  return !best||size<best.size||(size===best.size&&length<best.length)?{points,size,length}:best;
+ },null);
+ return wrap(best.points);
+}
+function wirePath(points,gaps=new Map()){
+ let path='M '+points[0].x+' '+points[0].y;
+ wireSegments(points).forEach((segment,index)=>{
+  const {start,end,vertical,axis,low,high}=segment;
+  const cuts=gaps.get(index)??[];
+  if(cuts.length){
+   const merged=[];
+   for(const value of [...cuts].sort((a,b)=>a-b)){
+    const cut=[Math.max(low,value-5),Math.min(high,value+5)];
+    const previous=merged.at(-1);
+    if(previous&&cut[0]<=previous[1])previous[1]=Math.max(previous[1],cut[1]);else merged.push(cut);
+   }
+   const down=(vertical?end.y-start.y:end.x-start.x)>0;
+   if(!down)merged.reverse();
+   for(const gap of merged){
+    const a=gap[down?0:1],b=gap[down?1:0];
+    path+=(vertical?' V '+a+' M '+axis+' '+b:' H '+a+' M '+b+' '+axis);
+   }
+  }
+  path+=(vertical?' V '+end.y:' H '+end.x);
+ });
+ return path;
 }
 function connectionPath(x1,y1,x2,y2,route){
- return 'M '+x1+' '+y1+connectionCurves(x1,y1,x2,y2,route).map(c=>' C '+c.slice(1).map(p=>p[0]+' '+p[1]).join(',')).join('');
+ return wirePath(connectionPoints(x1,y1,x2,y2,route));
 }
-function sampleConnectionCurve(curve){
- const points=[];for(let i=0;i<=32;i++){const t=i/32,u=1-t;points.push({x:u*u*u*curve[0][0]+3*u*u*t*curve[1][0]+3*u*t*t*curve[2][0]+t*t*t*curve[3][0],y:u*u*u*curve[0][1]+3*u*u*t*curve[1][1]+3*u*t*t*curve[2][1]+t*t*t*curve[3][1]});}return points;
-}
-function connectionCurvePoints(x1,y1,x2,y2,route){return connectionCurves(x1,y1,x2,y2,route).flatMap(sampleConnectionCurve);}
 function validWireRoute(route){return !!route&&(Array.isArray(route)?route.length<=40&&route.every(p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y)):Number.isFinite(route.x)&&Number.isFinite(route.y));}
 function insertWireWaypoint(node,key,point,geometry){
  const points=wireRoutePoints(node.wireRoutes?.[key]).map(p=>({...p}));if(points.length>=40)return false;
- const curves=connectionCurves(...geometry,points);let best=Infinity,index=0;
- curves.forEach((curve,i)=>{for(const sample of sampleConnectionCurve(curve)){const distance=Math.hypot(point.x-sample.x,point.y-sample.y);if(distance<best){best=distance;index=i;}}});
+ const [x1,y1,x2,y2]=geometry;let best=Infinity,index=0;
+ const [exit,entry]=wireLeads({x:x1,y:y1},{x:x2,y:y2});
+ manualWireLegs(exit,entry,points).forEach((leg,i)=>{
+  for(const {vertical,axis,low,high} of wireSegments(leg)){
+   const value=vertical?point.y:point.x,extent=Math.max(low,Math.min(high,value));
+   const distance=Math.hypot((vertical?point.x:point.y)-axis,value-extent);
+   if(distance<best){best=distance;index=i;}
+  }
+ });
  points.splice(index,0,{x:point.x,y:point.y});node.wireRoutes??={};node.wireRoutes[key]=points;return true;
 }
-function curveLinesCross(a,b){
- const bounds=points=>({left:Math.min(...points.map(p=>p.x)),right:Math.max(...points.map(p=>p.x)),top:Math.min(...points.map(p=>p.y)),bottom:Math.max(...points.map(p=>p.y))});
- const ar=bounds(a),br=bounds(b);if(ar.right<br.left||br.right<ar.left||ar.bottom<br.top||br.bottom<ar.top)return false;
- const cross=(p,q,r)=>(q.x-p.x)*(r.y-p.y)-(q.y-p.y)*(r.x-p.x);
- for(let i=1;i<a.length;i++)for(let j=1;j<b.length;j++){
-  if(Math.max(a[i-1].x,a[i].x)<Math.min(b[j-1].x,b[j].x)||Math.max(b[j-1].x,b[j].x)<Math.min(a[i-1].x,a[i].x)||Math.max(a[i-1].y,a[i].y)<Math.min(b[j-1].y,b[j].y)||Math.max(b[j-1].y,b[j].y)<Math.min(a[i-1].y,a[i].y))continue;
-  const c1=cross(a[i-1],a[i],b[j-1]),c2=cross(a[i-1],a[i],b[j]),c3=cross(b[j-1],b[j],a[i-1]),c4=cross(b[j-1],b[j],a[i]);
-  if(c1*c2<=.000001&&c3*c4<=.000001&&Math.max(Math.abs(c1),Math.abs(c2),Math.abs(c3),Math.abs(c4))>.001)return true;
- }return false;
+function perpendicularWireCrossing(vertical,horizontal){
+ return vertical.axis>horizontal.low&&vertical.axis<horizontal.high&&horizontal.axis>vertical.low&&horizontal.axis<vertical.high;
+}
+function wireLinesCross(a,b){
+ const first=wireSegments(a),second=wireSegments(b);
+ return first.some(line=>second.some(other=>line.vertical!==other.vertical&&
+  (line.vertical?perpendicularWireCrossing(line,other):perpendicularWireCrossing(other,line))));
+}
+
+function wireCrossingGaps(wires){
+ const horizontal=[],vertical=[];
+ for(const wire of wires){
+  wire.gaps=new Map();
+  wireSegments(wire.points).forEach((segment,index)=>{
+   (segment.vertical?vertical:horizontal).push({...segment,wire,index});
+  });
+ }
+ for(const line of vertical){
+  const gaps=[];
+  for(const other of horizontal){
+   if(line.wire.net===other.wire.net)continue;
+   if(perpendicularWireCrossing(line,other)&&other.axis>line.low+5&&other.axis<line.high-5)gaps.push(other.axis);
+  }
+  if(gaps.length)line.wire.gaps.set(line.index,gaps);
+ }
+}
+
+function wireJunctions(wires){
+ const nets=new Map();
+ for(const wire of wires){
+  if(!nets.has(wire.net))nets.set(wire.net,[]);
+  nets.get(wire.net).push(wire.points);
+ }
+ const junctions=[];
+ for(const paths of nets.values()){
+  if(paths.length<2)continue;
+  const segments=paths.flatMap(wireSegments);
+  const candidates=new Map(paths.flat().map(point=>[point.x+'|'+point.y,point]));
+  for(const point of candidates.values()){
+   const rays=new Set();
+   for(const {vertical,axis,low,high} of segments){
+    const position=vertical?point.y:point.x;
+    if(axis!==(vertical?point.x:point.y)||position<low||position>high)continue;
+    if(position>low)rays.add(vertical?'up':'left');
+    if(position<high)rays.add(vertical?'down':'right');
+   }
+   if(rays.size>=3)junctions.push(point);
+  }
+ }
+ return junctions;
 }

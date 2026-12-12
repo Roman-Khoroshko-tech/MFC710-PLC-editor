@@ -1,5 +1,80 @@
 /* UI prose belongs to the editor; technical PCH names come from MANUAL_LOCALES. */
 const UI_TRANSLATION_ROWS=`
+Фізичний слот визначає PCH і порядок виконання.|The physical slot determines PCH and execution order.|Slot fizyczny określa PCH i kolejność wykonania.
+Змінити 5.145? Це змінить час виконання таймерів та генераторів.|Change 5.145? This changes timer and generator timing.|Zmienić 5.145? Zmieni to czasy timerów i generatorów.
+Змінити слот і внутрішні посилання? Перевірте зворотні зв’язки та зовнішні прив’язки.|Move the slot and its internal references? Check feedback and external bindings.|Przenieść slot i odwołania wewnętrzne? Sprawdź sprzężenia zwrotne i powiązania zewnętrzne.
+Допустимий діапазон 1…50.|Allowed range 1…50.|Dopuszczalny zakres 1…50.
+Порівняння параметрів|Parameter comparison|Porównanie parametrów
+Видалення вузлів FBD|Remove FBD nodes|Usuń węzły FBD
+Виберіть цільові значення параметрів після видалення вузлів. Для перепризначення закрийте діалог і змініть значення у властивостях вузла.|Choose target parameter values after removing the nodes. To reassign a parameter, close this dialog and change its value in the node properties.|Wybierz wartości docelowe parametrów po usunięciu węzłów. Aby zmienić przypisanie, zamknij okno i zmień wartość we właściwościach węzła.
+Видалити вузли, зберегти значення|Remove nodes and keep values|Usuń węzły i zachowaj wartości
+Видалити вузли, записати 0|Remove nodes and set values to 0|Usuń węzły i ustaw wartości na 0
+Відновити вузол FBD|Restore FBD node|Przywróć węzeł FBD
+неповний цільовий образ активних слотів|incomplete target image for active slots|niepełny obraz docelowy aktywnych bloków
+початковий код функції не прочитано.|baseline function code was not read.|nie odczytano początkowego kodu funkcji.
+Початковий код функції невідомий. Заміна запише цільову функцію та її операнди.|The baseline function code is unknown. Replacement writes the target function and its operands.|Początkowy kod funkcji jest nieznany. Zastąpienie zapisze funkcję docelową i jej argumenty.
+без вузла FBD|without an FBD node|bez węzła FBD
+параметр зі знімка відсутній у FBD. Відновіть вузол через Δ PLC або імпортуйте початковий знімок.|snapshot parameter is absent from the FBD. Restore its node via Δ PLC or import the original snapshot.|parametru ze zrzutu brakuje w FBD. Przywróć jego węzeł przez Δ PLC lub zaimportuj pierwotny zrzut.
+Частину поведінки потрібно перевірити на ПЧ.|Some behavior requires verification on the drive.|Część zachowania wymaga sprawdzenia na przemienniku.
+Сигнал PCH|PCH signal|Sygnał PCH
+Логічний сигнал PCH|Logical PCH signal|Sygnał logiczny PCH
+Коефіцієнт часу|Time coefficient|Współczynnik czasu
+Група параметра|Parameter group|Grupa parametru
+Номер параметра|Parameter number|Numer parametru
+Адреса пристрою|Device address|Adres urządzenia
+Адреса регістру|Register address|Adres rejestru
+Полярність імпульсу|Pulse polarity|Polaryzacja impulsu
+Дільник|Divisor|Dzielnik
+Кількість станів|State count|Liczba stanów
+Координата|Coordinate|Współrzędna
+Час увімкнення|On duration|Czas załączenia
+Час вимкнення|Off duration|Czas wyłączenia
+Затримка увімкнення|On delay|Opóźnienie załączenia
+Затримка вимкнення|Off delay|Opóźnienie wyłączenia
+Стала часу|Time constant|Stała czasowa
+Перша затримка|First delay|Pierwsze opóźnienie
+Друга затримка|Second delay|Drugie opóźnienie
+Коефіцієнт тривалості імпульсу|Pulse duration coefficient|Współczynnik czasu impulsu
+Тривалість стану|State duration|Czas stanu
+Молодший біт|Least significant bit|Najmłodszy bit
+Біт 1|Bit 1|Bit 1
+Біт 2|Bit 2|Bit 2
+Межі редактора|Editor limits|Limity edytora
+Межі ПЧ не наведені|Drive limits unspecified|Brak określonych limitów przemiennika
+Поведінка фізичного виходу цієї функції не підтверджена.|Behavior of the physical output of this function is unconfirmed.|Zachowanie wyjścia fizycznego tej funkcji nie zostało potwierdzone.
+Блок активації понад 5.145.|Activation block exceeds 5.145.|Blok aktywujący przekracza 5.145.
+Виконувані слоти без заданої функції|Executed slots with unspecified functions|Wykonywane bloki bez określonej funkcji
+Некоректна конфігурація ресурсів PLC.|Invalid PLC resource configuration.|Nieprawidłowa konfiguracja zasobów PLC.
+JSON v1: частина графічних зв’язків суперечила записаним PCH. Збережено фізичні адреси.|JSON v1: some graphic links conflicted with saved PCH values. Physical addresses were preserved.|JSON v1: część połączeń graficznych była sprzeczna z zapisanymi PCH. Zachowano adresy fizyczne.
+Порівняння завершено.|Comparison complete.|Porównanie zakończone.
+Неповне порівняння.|Incomplete comparison.|Porównanie niepełne.
+Було|Original|Poprzednia wartość
+Стало|Target|Wartość docelowa
+Причина|Reason|Powód
+Вплив|Impact|Wpływ
+Категорія|Category|Kategoria
+Імпорт знімка JSON|Import snapshot JSON|Importuj zapis parametrów JSON
+Цільовий знімок JSON|Target snapshot JSON|Docelowy zapis parametrów JSON
+Початковий знімок JSON|Original snapshot JSON|Pierwotny zapis parametrów JSON
+Зовнішня прив’язка ПЧ|External drive binding|Zewnętrzne powiązanie napędu
+Час і межа виконання|Scan period and execution limit|Czas cyklu i granica wykonania
+Логіка PLC|PLC logic|Logika PLC
+Редагування конфігурації|Configuration edit|Zmiana konfiguracji
+Немає початкового значення|Initial value unavailable|Brak wartości początkowej
+Версія ПЗ не вказана.|Firmware version unspecified.|Nie podano wersji oprogramowania.
+Підтримку прошивки потрібно перевірити|Firmware compatibility requires verification|Wymagane potwierdzenie zgodności oprogramowania
+Неповний знімок|Partial snapshot|Niepełny zapis
+Сирі або невикористані параметри|Raw or unused parameters|Parametry surowe lub nieużywane
+код функції не прочитано.|Function code unavailable.|Brak odczytu kodu funkcji.
+видалення не деактивує фізичний слот. Призначте заміну або явно змініть межу виконання.|Deletion does not deactivate a physical slot. Assign a replacement or change the execution limit.|Usunięcie nie wyłącza slotu fizycznego. Wybierz funkcję zastępczą lub zmień granicę wykonania.
+Копіювати блок|Duplicate block|Powiel blok
+Слот має невідомий код.|Unknown function in this slot.|Nieznany kod funkcji w tym slocie.
+5.144: цільове значення невідоме.|5.144: unknown target value.|5.144: nieznana wartość docelowa.
+JSON v1: збережено записані слоти й цикл. Раніше втрачені адреси невідомі. 5.144 відповідає попередній таблиці експорту.|JSON v1: stored slots and cycle preserved. Previously lost addresses are unknown. 5.144 follows the legacy export.|JSON v1: zachowano zapisane sloty i cykl. Utracone adresy pozostają nieznane. 5.144 odpowiada wcześniejszej tabeli eksportu.
+Залишити PLC вимкненим|Leave PLC disabled|Pozostaw PLC wyłączony
+Межа виконання|Execution limit|Granica wykonania
+Вводьте конфігурацію на зупиненому ПЧ. 5.145 задає користувач. Перед 4.6 = 1 введіть код у 4.2 (заводський – 1; якщо його змінено, використайте чинний). Зміни інших налаштувань ПЧ тут не перевіряються.|Enter the configuration with the drive stopped. The user sets 5.145. Before 4.6 = 1, enter the current code in 4.2 (factory code 1). Other drive settings are outside this check.|Wprowadzaj konfigurację przy zatrzymanym napędzie. 5.145 określa użytkownik. Przed 4.6 = 1 wpisz aktualny kod w 4.2 (fabryczny 1). Pozostałe ustawienia napędu nie podlegają tej kontroli.
+Фізичні слоти та цикл зберігаються незалежно.|Physical slots and cycle are stored independently.|Sloty fizyczne i cykl są zapisywane niezależnie.
 Редактор вбудованої логіки|Built-in PLC editor|Edytor wbudowanego PLC
 Новий|New|Nowy
 Приклади ▾|Examples ▾|Przykłady ▾
@@ -193,7 +268,7 @@ B > C; перевірте задум і допустимість діапазо�
 відсутня в підтвердженому каталозі.|is absent from the verified catalog.|nie występuje w potwierdzonym katalogu.
 веде на блок, відсутній у проєкті.|points to a block absent from the project.|wskazuje blok nieobecny w projekcie.
 читає|reads|odczytuje
-зі свого або пізнішого слоту: врахуйте значення попереднього циклу.|from its own or a later slot: account for the previous cycle value.|z własnego lub późniejszego bloku: uwzględnij wartość z poprzedniego cyklu.
+зі свого або пізнішого слоту. Ядро читає значення попереднього циклу за непідтвердженою політикою.|from its own or a later slot. The simulation reads the previous scan value under an unverified policy.|z własnego lub późniejszego bloku. Symulacja odczytuje wartość z poprzedniego cyklu według niepotwierdzonej reguły.
 додайте відповідну сталу, щоб її значення потрапило в експорт.|add the corresponding constant to include its value in the export.|dodaj odpowiednią stałą, aby jej wartość znalazła się w eksporcie.
 відсутній блок активації відповідного ресурсу.|the activation block for this resource is missing.|brak bloku aktywującego ten zasób.
 необхідний опціональний модуль розширення.|an optional extension module is required.|wymagany jest opcjonalny moduł rozszerzeń.

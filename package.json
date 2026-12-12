@@ -7,6 +7,9 @@
   "engines": {
     "node": ">=24"
   },
+  "devDependencies": {
+    "playwright-core": "1.57.0"
+  },
   "scripts": {
     "build": "node scripts/build-pages.cjs",
     "test": "node scripts/run-tests.cjs",

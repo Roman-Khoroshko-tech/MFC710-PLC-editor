@@ -1,11 +1,11 @@
 const fs=require('fs'),vm=require('vm'),assert=require('assert/strict');
 vm.runInThisContext(['catalog.js','references.js','engine.js','editing.js','wire-routing.js'].map(file=>fs.readFileSync('src/'+file,'utf8')).join('\n'));
 let count=0;function test(name,fn){fn();count++;console.log('PASS '+name);}
-test('several waypoints insert in curve order and the path crosses every point',()=>{
+test('several waypoints insert in route order and the path crosses every point',()=>{
  const n={wireRoutes:{A:{x:400,y:300}}};
  assert(insertWireWaypoint(n,'A',{x:200,y:150},[0,100,800,100]));assert.equal(n.wireRoutes.A.length,2);assert.equal(n.wireRoutes.A[0].x,200);
  insertWireWaypoint(n,'A',{x:700,y:150},[0,100,800,100]);assert.deepEqual(n.wireRoutes.A.map(p=>p.x),[200,400,700]);
- const samples=connectionCurvePoints(0,100,800,100,n.wireRoutes.A);for(const p of n.wireRoutes.A)assert(samples.some(s=>s.x===p.x&&s.y===p.y));assert.deepEqual(samples[0],{x:0,y:100});assert.deepEqual(samples.at(-1),{x:800,y:100});
+ const samples=connectionPoints(0,100,800,100,n.wireRoutes.A);for(const p of n.wireRoutes.A)assert(samples.some(s=>s.x===p.x&&s.y===p.y));assert.deepEqual(samples[0],{x:0,y:100});assert.deepEqual(samples.at(-1),{x:800,y:100});
 });
 test('waypoint arrays roundtrip without changing PLC parameters and reject invalid points',()=>{
  const p=blank();p.nodes=[{id:'b1',kind:'block',slot:1,code:0,x:10,y:10,values:{A:134}},{id:'b2',kind:'block',slot:2,code:0,x:600,y:10,values:{A:256}}];connectProjectInput(p,'b2','A',256,'b1');syncSlots(p);

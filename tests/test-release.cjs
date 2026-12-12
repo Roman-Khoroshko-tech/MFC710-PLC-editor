@@ -34,9 +34,11 @@ test('duplicate node identities and malformed route points are rejected',()=>{
  for(const route of [null,'path',[null],[{x:10,y:'20'}],Array.from({length:41},()=>({x:1,y:2}))])rejects(p=>p.nodes[0].wireRoutes={A:route});
  rejects(p=>p.nodes[0].wireRoutes={unused:[{x:1,y:2}]});
 });
-test('dangling source identity remains a visible error and cannot export a stale PCH',()=>{
+test('A5 · dangling source identity is rejected without replacing the saved PCH',()=>{
  const p=fixture();p.nodes[0].links={A:{id:'missing',pch:134}};
- const loaded=parseProject(JSON.stringify(p));assert.equal(loaded.nodes[0].values.A,-1);assert.equal(compile(loaded).rows.length,0);
+ assert.throws(()=>parseProject(JSON.stringify(p)),/FBD/);
+ assert.throws(()=>parseProject(JSON.stringify(projectDocument(p))),/FBD/);
+ assert.equal(p.nodes[0].values.A,134);
 });
 test('empty and source-only diagrams never enable old PLC configuration',()=>{
  for(const nodes of [[],[{id:'di',kind:'source',pch:3,x:0,y:0,values:{}}]]){
@@ -57,15 +59,15 @@ test('every documented function builds parseable parameters with unique addresse
   assert(result.rows.every(row=>/^\d+\.\d+$/.test(row.param)&&Number.isInteger(row.value)),'code '+f.code);
  }
 });
-test('48-slot graph survives compaction, self-feedback, reference conversion and deletion',()=>{
- const p=blank();p.nodes=Array.from({length:48},(_,i)=>block('b'+(i+1),i+1));
+test('48-slot graph preserves addresses, self-feedback, reference conversion and deletion',()=>{
+ const p=blank();p.cycle=48;p.nodes=Array.from({length:48},(_,i)=>block('b'+(i+1),i+1));
  for(let i=0;i<48;i++)connectProjectInput(p,p.nodes[i].id,'A',i===0?256:255+i,i===0?'b1':'b'+i);
  syncSlots(p);assert.equal(p.cycle,48);assert.equal(compile(p).issues.filter(i=>i.level==='error').length,0);
  assert.deepEqual(parameters(parseProject(JSON.stringify(p))),parameters(p));
  const before=parameters(p);assert(splitProjectConnection(p,'b25','A','b24',{sender:'s',receiver:'r'},{sender:{x:100,y:400},receiver:{x:400,y:400}}));
  assert.deepEqual(parameters(p),before);assert(joinProjectReference(p,'s'));assert.deepEqual(parameters(p),before);
- removeProjectNode(p,'b17');syncSlots(p);assert.equal(p.cycle,47);
- assert.equal(p.nodes.find(n=>n.id==='b18').values.A,0);assert.equal(p.nodes.find(n=>n.id==='b19').values.A,272);
+ removeProjectNode(p,'b17');syncSlots(p);assert.equal(p.cycle,48);
+ assert.equal(p.nodes.find(n=>n.id==='b18').values.A,272);assert.equal(p.nodes.find(n=>n.id==='b19').values.A,273);
  assert.deepEqual(parameters(parseProject(JSON.stringify(p))),parameters(p));
 });
 test('all ten examples roundtrip and nine edited layouts remain exact',()=>{
