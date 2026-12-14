@@ -24,10 +24,17 @@ async function main(){
   });}
   async function port(selector){const r=await page.locator(selector).boundingBox();assert(r,selector);return{x:r.x+r.width/2,y:r.y+r.height/2};}
   async function drag(a,b){await page.mouse.move(a.x,a.y);await page.mouse.down();await page.mouse.move(b.x,b.y,{steps:12});await page.mouse.up();}
-  async function linePoint(){return page.locator('#wires .wire').first().evaluate(async el=>{
+  async function linePoint(){return page.locator('#wires .wire').first().evaluate(async ()=>{
    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
-   const p=el.getPointAtLength(el.getTotalLength()/2),m=el.getScreenCTM();
-   return{x:m.a*p.x+m.c*p.y+m.e,y:m.b*p.x+m.d*p.y+m.f};
+   // Rendering can replace the path while the test waits for layout.
+   const wire=document.querySelector('#wires .wire');
+   const length=wire.getTotalLength(),matrix=wire.getScreenCTM();
+   for(const fraction of [0.5,0.4,0.6,0.3,0.7,0.2,0.8,0.1,0.9]){
+    const point=wire.getPointAtLength(length*fraction).matrixTransform(matrix);
+    const x=Math.round(point.x),y=Math.round(point.y);
+    if(document.elementFromPoint(x,y)===wire)return {x,y};
+   }
+   throw Error('No clickable point on the rendered FBD wire.');
   });}
   await test('offline page and ten examples render and compile',async()=>{
    assert.equal(await page.title(),'MFC710 · PLC Studio');const ids=await page.evaluate(()=>PLC_EXAMPLES.map(e=>e.id));assert.equal(ids.length,10);
