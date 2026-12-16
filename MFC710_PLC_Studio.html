@@ -2890,7 +2890,25 @@ $('#nodes').addEventListener('focusout',event=>{
  if(textarea)delete textarea.dataset.editing;
 });
 function modal(title,html){$('#dialogtitle').textContent=title;$('#dialogbody').innerHTML=html;$('#dialog').showModal();}
-function download(name,data,type){let u=URL.createObjectURL(new Blob([data],{type}));let a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);}
+function downloadBlob(name,blob){let u=URL.createObjectURL(blob);let a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);}
+function download(name,data,type){downloadBlob(name,new Blob([data],{type}));}
+const MAX_OFFLINE_FILE_BYTES=4_000_000;
+function offlineJsonBlob(data,indent){return new Blob([JSON.stringify(data,null,indent)],{type:'application/json'});}
+function requireOfflineFileSize(size){
+ if(size>MAX_OFFLINE_FILE_BYTES)throw Error('Файл завеликий.');
+}
+function requireOfflineProjectSize(p){
+ requireOfflineFileSize(offlineJsonBlob(projectDocument(p)).size);
+}
+function downloadOfflineJson(name,data){
+ try{
+  let blob=offlineJsonBlob(data,2);
+  if(blob.size>MAX_OFFLINE_FILE_BYTES)blob=offlineJsonBlob(data);
+  requireOfflineFileSize(blob.size);
+  if(data.schema===SNAPSHOT_SCHEMA)requireOfflineProjectSize(decodeSnapshot(data));
+  downloadBlob(name,blob);
+ }catch(e){toast(e.message);}
+}
 function parameterDescriptionMarkup(row){const name=project.nodes.map(n=>n.label).filter(Boolean).find(name=>row.description.startsWith(name+' · '));return name?'<span data-user-text>'+esc(name)+'</span>'+esc(row.description.slice(name.length)):esc(row.description);}
 function exportDialog(){const result=compile(project);let errors=result.issues.filter(i=>i.level==='error');modal('Параметри для ручного введення',`<p>Проєкт: <b data-user-text>${esc(project.title)}</b> · T = ${project.cycle===null?'?':cycleMilliseconds(project.cycle).toFixed(1)} мс · ${result.rows.length} записів</p><div class="warn">Вводьте конфігурацію на зупиненому ПЧ. 5.145 задає користувач. Перед 4.6 = 1 введіть код у 4.2 (заводський – 1; якщо його змінено, використайте чинний). Зміни інших налаштувань ПЧ тут не перевіряються.</div><label class="checkrow"><input id="extended" type="checkbox" ${project.extended?'checked':''}><span>Я перевірив підтримку функцій >39 у конкретній версії ПЗ ПЧ. Дозволити їх експорт із позначенням суперечності документації.</span></label>${errors.length?errors.map(i=>`<div class="issue error">${esc(i.text)}</div>`).join(''):`<div class="exportactions"><button id="csv" class="primary">Завантажити CSV</button><button id="print">Друк / PDF</button></div>${result.issues.map(i=>`<div class="issue">${esc(i.text)}</div>`).join('')}${globalThis.parameterFilters?.(result.rows.map(row=>row.phase))??''}<table><thead><tr><th>Етап</th><th>Параметр</th><th>Значення</th><th>Призначення</th></tr></thead><tbody>${result.rows.map(r=>`<tr data-parameter-group="${esc(r.phase)}"><td>${esc(r.phase)}</td><td>${r.param}</td><td>${r.value}</td><td>${parameterDescriptionMarkup(r)} <small>(${r.source})</small></td></tr>`).join('')}</tbody></table>`}`);}
 function demo(){clearProjectInteraction();snapshot();project=blank();project.title='Приклад інструкції · Y = AI0 × 5';project.nodes=[{id:'ai',kind:'source',pch:134,x:70,y:95,values:{},label:'Аналоговий вхід AI0'},{id:'c1',kind:'constant',resource:0,x:70,y:260,values:{value:5},label:'Множник 5'},{id:'c2',kind:'constant',resource:1,x:70,y:420,values:{value:1},label:'Дільник 1'},{id:'b1',kind:'block',slot:1,code:2,x:420,y:190,values:{A:134,B:320,C:321},label:'Масштабування ×5'}];selected='b1';pending=null;commit();toast('Приклад зі сторінки 67: PCH.256 = PCH.134 × 5 / 1');}
@@ -2933,7 +2951,21 @@ $('#properties').onclick=e=>{if(e.target.id==='duplicate-block'){
 $('#title').onchange=e=>{snapshot();project.title=e.target.value.slice(0,150)||'Проєкт';commit();};
 $('#undo').onclick=()=>{clearProjectInteraction();if(!history.length)return;future.push(JSON.stringify(project));project=JSON.parse(history.pop());selected=null;selectedWire=null;pending=null;commit();};$('#redo').onclick=()=>{clearProjectInteraction();if(!future.length)return;history.push(JSON.stringify(project));project=JSON.parse(future.pop());selected=null;selectedWire=null;pending=null;commit();};
 $('#new').onclick=()=>{clearProjectInteraction();snapshot();project=blank();selected=null;pending=null;commit();toast('Створено новий проєкт. Попередню схему можна повернути кнопкою ↶.');};$('#demo').onclick=demo;
-$('#save').onclick=()=>download('mfc710-project.json',JSON.stringify(projectDocument(project),null,2),'application/json');$('#import').onclick=()=>$('#file').click();$('#file').onchange=async e=>{try{const file=e.target.files[0];if(!file)return;if(file.size>2000000)throw Error('Файл завеликий.');const revision=globalThis.simulationRevision?.();const raw=await file.text();if(globalThis.simulationActive?.()||revision!==globalThis.simulationRevision?.())return;const p=openOfflineFile(raw);clearProjectInteraction();snapshot();project=p;selected=null;pending=null;commit();toast('Проєкт відкрито.');globalThis.requestDiagramCenter?.();}catch(e){toast(e.message);}finally{e.target.value='';}};
+$('#save').onclick=()=>downloadOfflineJson('mfc710-project.json',projectDocument(project));
+$('#import').onclick=()=>$('#file').click();
+$('#file').onchange=async e=>{
+ try{
+  const file=e.target.files[0];if(!file)return;
+  requireOfflineFileSize(file.size);
+  const revision=globalThis.simulationRevision?.(),raw=await file.text();
+  if(globalThis.simulationActive?.()||revision!==globalThis.simulationRevision?.())return;
+  const p=openOfflineFile(raw);
+  // Includes the drawing and baseline added when a snapshot becomes a project.
+  requireOfflineProjectSize(p);
+  clearProjectInteraction();snapshot();project=p;selected=null;pending=null;commit();
+  toast('Файл відкрито.');globalThis.requestDiagramCenter?.();
+ }catch(e){toast(e.message);}finally{e.target.value='';}
+};
 $('#export').onclick=exportDialog;$('#validate').onclick=showIssues;$('#close').onclick=()=>$('#dialog').close();$('#dialog').onclick=e=>{if(e.target.id==='csv'){const r=compile(project);if(!r.issues.some(i=>i.level==='error'))download('mfc710-parameters.csv',toCSV(typeof localizedParameterRows==='function'?localizedParameterRows(r.rows):r.rows),'text/csv;charset=utf-8');}if(e.target.id==='print')window.print();if(e.target.dataset.page)showPage(Number(e.target.dataset.page));};$('#dialog').onchange=e=>{if(e.target.id==='extended'){snapshot();project.extended=e.target.checked;commit();$('#dialog').close();exportDialog();}};
 function zoom(z){scale=Math.max(.05,Math.min(3,z));$('#board').style.transform=`scale(${scale})`;$('#zoom').textContent=Math.round(scale*100)+'%';drawWires();}$('#zoomin').onclick=()=>zoom(scale+.1);$('#zoomout').onclick=()=>zoom(scale-.1);$('#home').onclick=()=>centerDiagram();
 document.addEventListener('keydown',event=>{
@@ -3015,8 +3047,8 @@ $('#comparison').onclick=()=>{
  ${readOnly?'':hidden.map(param=>'<p><button data-restore-param="'+esc(param)+'">'+uiText('Відновити вузол FBD')+' · '+esc(param)+'</button></p>').join('')}
  ${project.baseline?'<button id="original-words">Початковий знімок JSON</button>':''}`);
  if(!readOnly)$('#import-words').onclick=()=>{$('#dialog').close();$('#file').click();};
- $('#target-words').onclick=()=>{try{download('mfc710-target.json',JSON.stringify(targetSnapshot(project),null,2),'application/json');}catch(e){toast(e.message);}};
- if(project.baseline)$('#original-words').onclick=()=>download('mfc710-original.json',JSON.stringify(project.baseline,null,2),'application/json');
+ $('#target-words').onclick=()=>{try{downloadOfflineJson('mfc710-target.json',targetSnapshot(project));}catch(e){toast(e.message);}};
+ if(project.baseline)$('#original-words').onclick=()=>downloadOfflineJson('mfc710-original.json',project.baseline);
  $('#dialogbody').querySelectorAll('[data-restore-param]').forEach(button=>button.onclick=()=>{
   snapshot();
   const vp=$('#viewport'),node=restoreParameterNode(project,button.dataset.restoreParam,crypto.randomUUID(),

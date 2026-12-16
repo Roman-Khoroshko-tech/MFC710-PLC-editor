@@ -39,8 +39,8 @@ $('#comparison').onclick=()=>{
  ${readOnly?'':hidden.map(param=>'<p><button data-restore-param="'+esc(param)+'">'+uiText('Відновити вузол FBD')+' · '+esc(param)+'</button></p>').join('')}
  ${project.baseline?'<button id="original-words">Початковий знімок JSON</button>':''}`);
  if(!readOnly)$('#import-words').onclick=()=>{$('#dialog').close();$('#file').click();};
- $('#target-words').onclick=()=>{try{download('mfc710-target.json',JSON.stringify(targetSnapshot(project),null,2),'application/json');}catch(e){toast(e.message);}};
- if(project.baseline)$('#original-words').onclick=()=>download('mfc710-original.json',JSON.stringify(project.baseline,null,2),'application/json');
+ $('#target-words').onclick=()=>{try{downloadOfflineJson('mfc710-target.json',targetSnapshot(project));}catch(e){toast(e.message);}};
+ if(project.baseline)$('#original-words').onclick=()=>downloadOfflineJson('mfc710-original.json',project.baseline);
  $('#dialogbody').querySelectorAll('[data-restore-param]').forEach(button=>button.onclick=()=>{
   snapshot();
   const vp=$('#viewport'),node=restoreParameterNode(project,button.dataset.restoreParam,crypto.randomUUID(),

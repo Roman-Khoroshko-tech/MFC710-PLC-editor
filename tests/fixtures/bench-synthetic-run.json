@@ -1,0 +1,31 @@
+{
+  "schema": "mfc710-bench-run/1",
+  "id": "synthetic-format-example",
+  "evidence": "synthetic",
+  "device": {"model": "MFC710", "firmware": "SYNTHETIC"},
+  "capture": {
+    "setup": "Синтетичний приклад для перевірки інструмента порівняння.",
+    "method": "Дані задано вручну для модульного тесту.",
+    "sources": [],
+    "clock": "Умовний час від нуля.",
+    "timeUncertaintyUs": null,
+    "scanAlignment": "Індекс циклу задано в тесті."
+  },
+  "program": {
+    "enabled": 1,
+    "cycle": 2,
+    "slots": [
+      {"slot": 1, "code": 23, "values": {"A": 1}},
+      {"slot": 2, "code": 34, "values": {"A": 7, "B": 5, "C": 7}}
+    ],
+    "constants": {}
+  },
+  "steps": [
+    {"stimulus": {"1": 1}, "observed": {"256": 0, "257": 1}},
+    {"stimulus": {"1": 0}, "observed": {"256": {"number": null, "logic": true}, "257": null}}
+  ],
+  "trace": [
+    {"timeUs": 400, "pch": {"1": 1, "256": 0}},
+    {"timeUs": 800, "pch": {"1": 0, "256": {"number": null, "logic": true}}}
+  ]
+}

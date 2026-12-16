@@ -16,6 +16,21 @@ test('1 · BL8 generator project roundtrip, physical address, scan and time',()=
  assert.deepEqual(['6.29','6.30','6.31','6.32','5.145'].map(a=>rows.find(r=>r.param===a).value),[34,7,10,10,50]);
  assert.equal(cycleMilliseconds(p.cycle),10);assert.deepEqual(generatorIntervals(p.cycle,n.values),{on:100,off:100});
 });
+test('offline adapter output uses the native snapshot decoder and retains unknown words',()=>{
+ const marker='synthetic adapter test input';
+ const snapshot={...generator,parameters:{...generator.parameters,'9.77':'0009','9.78':null}};
+ const adapter={matches:text=>text===marker,toSnapshot:text=>{
+  assert.equal(text,marker);
+  return snapshot;
+ }};
+ const imported=reopen(openOfflineFile(marker,[adapter]));
+ assert.equal(bySlot(imported,8).code,34);
+ assert.deepEqual(imported.baseline,snapshot);
+ assert.deepEqual(compareParameters(imported).changes,[]);
+ assert.deepEqual(openOfflineFile(JSON.stringify(generator),[adapter]).baseline,generator);
+ snapshot.parameters.invalid=1;
+ assert.throws(()=>openOfflineFile(marker,[adapter]),/Некоректний параметр/);
+});
 test('2 · deleting BL8 preserves sparse slots and reports its dangling consumer',()=>{
  const p=openWords({...generator.parameters,'6.1':0,'6.2':7,'6.77':0,'6.78':263,'6.189':0,'6.190':275});
  removeProjectNode(p,'bl8');

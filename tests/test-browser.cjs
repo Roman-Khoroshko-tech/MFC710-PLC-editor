@@ -5,17 +5,21 @@ const {pathToFileURL}=require('node:url');
 async function main(){
  let automation;
  try{automation=require('playwright-core');}catch{throw Error('Browser checks NOT RUN: Playwright is unavailable. Run npm ci and npx playwright-core install chromium.');}
- const html=fs.readFileSync('MFC710_PLC_Studio.html');
+ const html=fs.readFileSync('docs/index.html');
  const fileUrl=pathToFileURL(path.resolve('MFC710_PLC_Studio.html')).href;
+ const pagesPath='/MFC710-PLC-editor/';
  const server=process.env.MFC_BROWSER_TRANSPORT==='file'?null:
-  http.createServer((_req,res)=>{res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});res.end(html);});
+  http.createServer((req,res)=>{
+   if(req.url!==pagesPath){res.writeHead(404).end();return;}
+   res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'}).end(html);
+  });
  if(server)await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
  let browser;
  try{
   const family=process.env.MFC_BROWSER;
   browser=await(family==='firefox'?automation.firefox.launch():automation.chromium.launch(family?{channel:family}:{}));
   const page=await browser.newPage({viewport:{width:1500,height:1000}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
-  await page.goto(server?'http://127.0.0.1:'+server.address().port:fileUrl);
+  await page.goto(server?'http://127.0.0.1:'+server.address().port+pagesPath:fileUrl);
   let passed=0,failed=0;
   async function test(name,run){try{await run();passed++;console.log('PASS '+name);}catch(e){failed++;console.error('FAIL '+name+' '+e.stack);}}
   async function fixture(){await page.evaluate(()=>{
@@ -38,6 +42,7 @@ async function main(){
   });}
   await test('offline page and ten examples render and compile',async()=>{
    assert.equal(await page.title(),'MFC710 · PLC Studio');const ids=await page.evaluate(()=>PLC_EXAMPLES.map(e=>e.id));assert.equal(ids.length,10);
+   assert.equal(await page.locator('#portal-home').getAttribute('href'),'https://roman-khoroshko-tech.github.io/');
    for(const id of ids){await page.evaluate(id=>loadPlcExample(id),id);assert.equal(await page.evaluate(()=>compile(project).issues.filter(i=>i.level==='error').length),0);assert(await page.locator('#nodes .node').count()>0);}
    await page.locator('#demo').click();assert.equal(await page.locator('.examples-menu button').count(),10);await page.keyboard.press('Escape');
   });
@@ -115,6 +120,59 @@ async function main(){
    await page.reload();assert.equal(await page.locator('#cycle').inputValue(),'50');
    assert.deepEqual(await page.evaluate(()=>compareParameters(project).changes),[]);
    assert(await card.locator('[data-pch="263"]').count());
+  });
+  await test('A9 · large JSON downloads reopen at the UTF-8 byte limit',async()=>{
+   const original=JSON.parse(fs.readFileSync('tests/fixtures/generator-bl8.json','utf8'));
+   const opaque='99.1',limit=4_000_000;
+   const upload=async buffer=>{
+    await page.locator('#file').setInputFiles({name:'near-limit.json',mimeType:'application/json',buffer});
+    await page.waitForFunction(()=>document.querySelector('#file').value==='');
+   };
+   const download=async selector=>{
+    const waiting=page.waitForEvent('download');
+    await page.locator(selector).click();
+    const stream=await(await waiting).createReadStream(),chunks=[];
+    for await(const chunk of stream)chunks.push(chunk);
+    return Buffer.concat(chunks);
+   };
+   const unicode='Їź🌐'.repeat(200_000);
+   original.parameters[opaque]=unicode;
+   const padding=1_999_809-Buffer.byteLength(JSON.stringify(original));
+   original.parameters[opaque]+='a'.repeat(padding);
+   const nearOldLimit=Buffer.from(JSON.stringify(original));
+   assert.equal(nearOldLimit.length,1_999_809);
+   await upload(nearOldLimit);
+   const paddedProject=await download('#save');
+   assert(paddedProject.length>2_000_000);
+   await page.locator('#new').click();
+   await upload(paddedProject);
+   assert(await page.evaluate(opaque=>project.baseline.parameters[opaque].startsWith('Їź🌐'),opaque));
+   assert.deepEqual(await page.evaluate(()=>compareParameters(project).changes),[]);
+
+   const exact=JSON.parse(paddedProject.toString());
+   exact.baseline.parameters[opaque]+='b'.repeat(limit-Buffer.byteLength(JSON.stringify(exact)));
+   await upload(Buffer.from(JSON.stringify(exact)));
+   const compactProject=await download('#save');
+   assert.equal(compactProject.length,limit);
+   assert.equal(compactProject.toString(),JSON.stringify(exact));
+   await page.locator('#new').click();
+   await upload(compactProject);
+   assert.deepEqual(await page.evaluate(()=>compareParameters(project).changes),[]);
+   assert.equal(await page.evaluate(opaque=>project.baseline.parameters[opaque].at(-1),opaque),'b');
+   const stored=await page.evaluate(()=>localStorage.getItem('mfc710-project-v2'));
+   const readLast=()=>page.evaluate(opaque=>project.baseline.parameters[opaque].at(-1),opaque);
+   exact.baseline.parameters[opaque]=exact.baseline.parameters[opaque].slice(0,-1)+'c';
+   await upload(Buffer.from(JSON.stringify(exact)+' '));
+   await page.waitForFunction(()=>document.querySelector('#toast').textContent==='Файл завеликий.');
+   assert.equal(await readLast(),'b');
+   assert.equal(await page.evaluate(()=>localStorage.getItem('mfc710-project-v2')),stored);
+
+   await page.locator('#comparison').click();
+   const originalDownload=await download('#original-words');
+   await page.locator('#close').click();
+   await page.locator('#new').click();
+   await upload(originalDownload);
+   assert.equal(await readLast(),'b');
   });
   await test('parameter table opens and runtime has no uncaught errors',async()=>{
    await fixture();await page.locator('#export').click();assert(await page.locator('#dialog').isVisible());assert((await page.locator('#dialogbody table').innerText()).includes('5.145'));await page.locator('#close').click();assert.deepEqual(errors,[]);
